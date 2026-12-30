@@ -154,8 +154,29 @@
     transition:transform .15s;
   }
   .install-link:active{transform:scale(.98)}
+
+  .install-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center}
+  .install-modal[hidden]{display:none}
+  .install-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.66);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+  .install-sheet{
+    position:relative;width:100%;max-width:430px;height:min(88dvh,780px);display:flex;flex-direction:column;overflow:hidden;
+    border-radius:24px 24px 0 0;background:#0b0e09;border:1px solid rgba(255,215,106,.25);border-bottom:0;
+    box-shadow:0 -20px 60px rgba(0,0,0,.55);animation:sheetUp .28s ease-out;
+  }
+  .sheet-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c}
+  .sheet-title{font-size:14px;font-weight:800;letter-spacing:.4px;color:#ffe6a3}
+  .sheet-title small{display:block;font-size:9.5px;font-weight:500;color:rgba(255,255,255,.45);margin-top:2px;letter-spacing:.2px}
+  .sheet-close{
+    width:32px;height:32px;margin:0;padding:0;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    border:1px solid rgba(255,215,106,.25);background:rgba(255,255,255,.06);color:#ffe6a3;
+    font-size:14px;font-weight:700;box-shadow:none;transition:none;
+  }
+  .sheet-close:active{transform:none;opacity:.75}
+  .sheet-frame{flex:1;min-height:0;width:100%;border:0;background:#0b0e09;display:block}
+
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.24);opacity:0}}
+  @keyframes sheetUp{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
   @media (max-height:700px){
     .wrap{padding-top:12px}.logo{font-size:29px}.card{padding:16px 16px 14px}.ring{width:70px;height:70px;margin-bottom:9px}h1{font-size:22px}.sub{margin-bottom:10px}.topbar{margin-bottom:9px}
   }
@@ -208,8 +229,20 @@
   </div>
 
   <div class="hint">连接成功即可打开 Temu 美国站与 TikTok<br>开关会跳转小火箭；若失败换 US-2 ~ US-9</div>
-  <a class="install-link" href="install.html">📲 安装客户端 / 查看教程</a>
+  <a class="install-link" href="install.html" id="installOpen">📲 安装客户端 / 查看教程</a>
 </div>
+
+<div class="install-modal" id="installModal" hidden aria-hidden="true">
+  <div class="install-backdrop" id="installBackdrop"></div>
+  <div class="install-sheet" role="dialog" aria-modal="true" aria-label="安装客户端">
+    <div class="sheet-top">
+      <div class="sheet-title">安装客户端<small>iPhone 小火箭 · 安卓/电脑 FlClash</small></div>
+      <button class="sheet-close" id="installClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <iframe class="sheet-frame" id="installFrame" title="安装客户端" src="about:blank"></iframe>
+  </div>
+</div>
+
 <script>
 (function(){
   var ring=document.getElementById('ring'),title=document.getElementById('title'),subtitle=document.getElementById('subtitle');
@@ -328,6 +361,23 @@
   document.addEventListener('visibilitychange',function(){if(!document.hidden)resumeCheck();});
   window.addEventListener('pageshow',function(){setTimeout(resumeCheck,300);});
   window.addEventListener('focus',function(){setTimeout(resumeCheck,300);});
+
+  var installOpen=document.getElementById('installOpen'),installModal=document.getElementById('installModal'),installFrame=document.getElementById('installFrame');
+  var installClose=document.getElementById('installClose'),installBackdrop=document.getElementById('installBackdrop');
+  function openInstall(e){
+    if(e)e.preventDefault();
+    if(installFrame.getAttribute('src')==='about:blank')installFrame.src='install.html?embed=1';
+    installModal.hidden=false;installModal.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+  }
+  function closeInstall(){
+    installModal.hidden=true;installModal.setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+  }
+  installOpen.addEventListener('click',openInstall);
+  installClose.addEventListener('click',closeInstall);
+  installBackdrop.addEventListener('click',closeInstall);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!installModal.hidden)closeInstall();});
 
   btn.addEventListener('click',check);
   paintSwitch(false,'检测中…',true);
