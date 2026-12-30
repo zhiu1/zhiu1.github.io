@@ -145,6 +145,15 @@
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
     text-shadow:0 1px 4px rgba(0,0,0,.7);
   }
+  .install-link{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;
+    margin:11px auto 0;padding:11px 17px;border-radius:999px;text-decoration:none;
+    color:#2a1800;font-size:12.5px;font-weight:800;letter-spacing:.2px;
+    background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 52%,#f6ad32 100%);
+    box-shadow:0 8px 22px rgba(255,180,50,.25),inset 0 1px 0 rgba(255,255,255,.55);
+    transition:transform .15s;
+  }
+  .install-link:active{transform:scale(.98)}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.24);opacity:0}}
   @media (max-height:700px){
@@ -199,6 +208,7 @@
   </div>
 
   <div class="hint">连接成功即可打开 Temu 美国站与 TikTok<br>开关会跳转小火箭；若失败换 US-2 ~ US-9</div>
+  <a class="install-link" href="install.html">📲 安装客户端 / 查看教程</a>
 </div>
 <script>
 (function(){
