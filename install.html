@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0d08">
 <title>xQ · 安装客户端</title>
+<script>if(/[?&]embed=1/.test(location.search))document.documentElement.classList.add('embed');</script>
 <style>
   :root{--gold:#ffd76a;--green:#4df0b8}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -100,6 +101,15 @@
   .steps li{margin:3px 0}
   .tip{font-size:10px;line-height:1.6;color:rgba(255,255,255,.45);margin-top:9px}
   .foot{font-size:10.5px;line-height:1.7;text-align:center;color:rgba(255,255,255,.58);padding:3px 6px 0;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+
+  /* embedded inside check.html bottom sheet */
+  html.embed .bg,html.embed .shade,html.embed .topbar{display:none}
+  html.embed body{background:transparent;min-height:0}
+  html.embed .wrap{padding:8px 14px 26px;max-width:none}
+  html.embed .head-card{padding:14px 13px 13px;margin-bottom:10px;border-radius:20px;box-shadow:none}
+  html.embed .head-card h1,html.embed .head-card .lead{display:none}
+  html.embed .platform-card{border-radius:20px;box-shadow:none}
+
   @media (max-width:360px){.wrap{padding-left:12px;padding-right:12px}.platform-card{padding:14px 13px}.btn{min-width:100%}}
 </style>
 </head>
