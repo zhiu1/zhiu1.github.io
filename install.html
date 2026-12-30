@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0d08">
+<title>xQ · 安装客户端</title>
+<style>
+  :root{--gold:#ffd76a;--green:#4df0b8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;min-height:100dvh;color:#fff;background:#07100b;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;
+  }
+  .bg{position:fixed;inset:0;z-index:-2;background:url('https://aka.doubaocdn.com/s/EpUI2iJqzi') center/cover no-repeat;filter:saturate(1.03) brightness(.86)}
+  .shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,8,5,.86) 0%,rgba(5,8,5,.66) 32%,rgba(5,8,5,.48) 100%)}
+  .wrap{width:100%;max-width:460px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 16px 34px}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .back{
+    display:flex;align-items:center;gap:4px;text-decoration:none;color:#ffe6a3;font-size:12px;font-weight:700;
+    padding:7px 11px;border-radius:999px;background:rgba(8,12,8,.6);border:1px solid rgba(255,215,106,.28);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .logo{
+    font-size:29px;line-height:1;font-weight:900;letter-spacing:-1.5px;font-style:italic;
+    background:linear-gradient(180deg,#fff4c7 0%,#ffd76a 42%,#f5a623 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 8px rgba(0,0,0,.65));
+  }
+  .badge{
+    display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;
+    background:rgba(8,12,8,.6);border:1px solid rgba(255,215,106,.28);
+    color:#ffe6a3;font-size:10px;font-weight:700;letter-spacing:1.1px;
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--gold);display:block;box-shadow:0 0 8px rgba(255,215,106,.8)}
+  .head-card{
+    position:relative;overflow:hidden;border-radius:26px;padding:22px 18px 18px;margin-bottom:12px;
+    background:linear-gradient(160deg,rgba(22,24,16,.84),rgba(8,11,8,.78));
+    border:1px solid rgba(255,215,106,.28);box-shadow:0 24px 60px rgba(0,0,0,.5);
+    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  }
+  .head-card::before{content:"";position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,224,145,.85),transparent)}
+  h1{font-size:25px;line-height:1.2;margin:0 0 7px;text-align:center;font-weight:800}
+  .lead{font-size:12.5px;line-height:1.6;color:rgba(255,255,255,.72);text-align:center;margin:0 0 16px}
+  .sub-box{border-radius:17px;padding:12px 13px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.2)}
+  .sub-label{font-size:10px;letter-spacing:1px;color:rgba(255,224,156,.68);margin-bottom:6px}
+  .sub-row{display:flex;align-items:center;gap:10px}
+  .sub-url{
+    flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;line-height:1.45;
+    color:rgba(255,255,255,.88);word-break:break-all;
+  }
+  .copy-btn{
+    flex:none;text-decoration:none;color:#2a1800;font-size:11.5px;font-weight:800;padding:8px 11px;border-radius:11px;
+    background:linear-gradient(135deg,#ffe69d,#ffd05a 55%,#f6ad32);box-shadow:0 5px 14px rgba(255,180,50,.2);
+  }
+  .platform-card{
+    position:relative;border-radius:22px;padding:16px 15px;margin-bottom:12px;
+    background:linear-gradient(160deg,rgba(22,24,16,.82),rgba(8,11,8,.76));
+    border:1px solid rgba(255,255,255,.12);box-shadow:0 16px 42px rgba(0,0,0,.4);
+    backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+  }
+  .platform-card.current{border-color:rgba(77,240,184,.42);box-shadow:0 16px 42px rgba(0,0,0,.4),0 0 24px rgba(77,240,184,.08)}
+  .p-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+  .p-icon{
+    width:40px;height:40px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;
+    background:rgba(255,215,106,.09);border:1px solid rgba(255,215,106,.18);
+  }
+  .p-title{font-size:15.5px;font-weight:800;line-height:1.3}
+  .p-sub{font-size:10.5px;color:rgba(255,224,156,.65);margin-top:2px}
+  .cur{
+    display:none;margin-left:auto;flex:none;padding:4px 7px;border-radius:999px;
+    background:rgba(77,240,184,.12);border:1px solid rgba(77,240,184,.3);
+    color:#b8ffe7;font-size:9px;font-weight:700;letter-spacing:.5px;
+  }
+  .platform-card.current .cur{display:block}
+  .desc{font-size:12px;line-height:1.65;color:rgba(255,255,255,.72);margin:0 0 12px}
+  .notice{
+    font-size:11px;line-height:1.65;color:#ffe2b7;background:rgba(255,170,70,.09);
+    border:1px solid rgba(255,170,70,.2);border-radius:13px;padding:9px 10px;margin:0 0 12px;
+  }
+  .actions{display:flex;flex-wrap:wrap;gap:8px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:120px;
+    text-decoration:none;font-size:12.5px;font-weight:800;padding:11px 12px;border-radius:13px;text-align:center;
+    transition:transform .15s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{
+    color:#2a1800;background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 48%,#f6ad32 100%);
+    box-shadow:0 7px 18px rgba(255,180,50,.2),inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .btn.ghost{color:#ffe6a3;background:rgba(255,255,255,.06);border:1px solid rgba(255,215,106,.25);flex:0 0 auto}
+  .steps{
+    margin-top:12px;padding:11px 12px;border-radius:14px;background:rgba(255,255,255,.05);
+    border:1px solid rgba(255,255,255,.09);font-size:11.5px;line-height:1.75;color:rgba(255,255,255,.74);
+  }
+  .steps ol{margin:0;padding-left:18px}
+  .steps li{margin:3px 0}
+  .tip{font-size:10px;line-height:1.6;color:rgba(255,255,255,.45);margin-top:9px}
+  .foot{font-size:10.5px;line-height:1.7;text-align:center;color:rgba(255,255,255,.58);padding:3px 6px 0;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+  @media (max-width:360px){.wrap{padding-left:12px;padding-right:12px}.platform-card{padding:14px 13px}.btn{min-width:100%}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="shade" aria-hidden="true"></div>
+<div class="wrap">
+  <div class="topbar">
+    <a class="back" href="check.html">‹ 返回检测</a>
+    <div class="logo">x<span style="font-size:25px">Q</span></div>
+    <div class="badge"><i></i>SETUP</div>
+  </div>
+
+  <div class="head-card">
+    <h1>安装客户端</h1>
+    <p class="lead">iPhone 用小火箭；安卓和电脑用 FlClash（免费）。<br>装好后都粘贴下面同一个订阅。</p>
+    <div class="sub-box">
+      <div class="sub-label">通用订阅地址（Clash / 小火箭）</div>
+      <div class="sub-row">
+        <div class="sub-url" id="subUrl">https://fastly.jsdelivr.net/gh/zhiu1/ggx-us-share@main/sub.yaml</div>
+        <a class="copy-btn" href="#" id="copyBtn">复制订阅</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="platform-card" data-platform="android">
+    <div class="p-head">
+      <div class="p-icon">🤖</div>
+      <div><div class="p-title">安卓手机</div><div class="p-sub">FlClash · 免费开源</div></div>
+      <span class="cur">当前设备</span>
+    </div>
+    <p class="desc">下载 APK 安装 → 打开 FlClash → 找到「配置 / 订阅」→ 粘贴上面的订阅地址 → 开启 VPN。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-arm64.apk" target="_blank" rel="noopener">下载 Android APK</a>
+      <a class="btn ghost" href="https://github.com/concord-net/FlClash/releases/latest" target="_blank" rel="noopener">其他版本</a>
+    </div>
+    <div class="tip">大多数安卓手机用 arm64 版；安装时若提示未知来源，选择允许安装即可。</div>
+  </div>
+
+  <div class="platform-card" data-platform="ios">
+    <div class="p-head">
+      <div class="p-icon">🍎</div>
+      <div><div class="p-title">iPhone / iPad</div><div class="p-sub">Shadowrocket 小火箭</div></div>
+      <span class="cur">当前设备</span>
+    </div>
+    <p class="desc">已经装了小火箭：直接回检测页用「美国网络开关」。没装：需要海外区 Apple ID 在 App Store 下载。</p>
+    <div class="notice">⚠️ 不建议使用网上免费共享的 Apple ID，容易被锁定、隐私泄露。请用自己的邮箱准备海外区账号；只在 App Store 里登录，不要在系统设置 / iCloud 登录别人的账号。</div>
+    <div class="actions">
+      <a class="btn primary" href="https://apps.apple.com/us/app/shadowrocket/id932747118" target="_blank" rel="noopener">美区 App Store 查看</a>
+      <a class="btn ghost" href="#" id="iosStepsBtn">安装步骤</a>
+    </div>
+    <div class="steps" id="iosSteps" hidden>
+      <ol>
+        <li>准备自己的海外区 Apple ID（美区等），只在 App Store 里登录。</li>
+        <li>搜索 Shadowrocket，付费下载（美区约 $2.99）。</li>
+        <li>下载完成后，在 App Store 换回自己的常用账号。</li>
+        <li>回到检测页，点右上角 ＋ → 类型选 Subscribe → 粘贴上面的订阅 → 保存并更新。</li>
+        <li>连接后回到检测页，用开关控制连接 / 断开。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="platform-card" data-platform="pc">
+    <div class="p-head">
+      <div class="p-icon">💻</div>
+      <div><div class="p-title">电脑版</div><div class="p-sub">Windows / Mac · FlClash 免费</div></div>
+      <span class="cur">当前设备</span>
+    </div>
+    <p class="desc">下载 FlClash → 安装 → 在「配置 / 订阅」粘贴上面的订阅 → 打开系统代理或 TUN 开关。</p>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-setup.exe" target="_blank" rel="noopener">Windows 下载</a>
+      <a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-arm64.dmg" target="_blank" rel="noopener">Mac M 芯片</a>
+      <a class="btn ghost" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-amd64.dmg" target="_blank" rel="noopener">Mac Intel</a>
+    </div>
+    <div class="tip">不确定 Mac 芯片：点左上角  →「关于本机」查看处理器。Windows 也有便携版，可在发布页选择。</div>
+  </div>
+
+  <div class="foot">免费公共节点不保证长期稳定 · 页面只负责检测和跳转<br>xQ Network</div>
+</div>
+<script>
+(function(){
+  var sub='https://fastly.jsdelivr.net/gh/zhiu1/ggx-us-share@main/sub.yaml';
+  var copyBtn=document.getElementById('copyBtn');
+  function copied(){copyBtn.textContent='已复制 ✓';setTimeout(function(){copyBtn.textContent='复制订阅';},1800);}
+  function fallbackCopy(){
+    var ta=document.createElement('textarea');ta.value=sub;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');copied();}catch(e){prompt('长按复制订阅地址',sub);}
+    document.body.removeChild(ta);
+  }
+  copyBtn.addEventListener('click',function(e){
+    e.preventDefault();
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(sub).then(copied).catch(fallbackCopy);}else{fallbackCopy();}
+  });
+
+  var stepsBtn=document.getElementById('iosStepsBtn'),steps=document.getElementById('iosSteps');
+  stepsBtn.addEventListener('click',function(e){
+    e.preventDefault();
+    var show=steps.hidden;steps.hidden=!show;stepsBtn.textContent=show?'收起步骤':'安装步骤';
+  });
+
+  var ua=navigator.userAgent||'';
+  var p='other';
+  if(/iPhone|iPad|iPod/i.test(ua))p='ios';
+  else if(/Android/i.test(ua))p='android';
+  else if(/Windows|Macintosh|Mac OS X|Linux/i.test(ua))p='pc';
+  var card=document.querySelector('.platform-card[data-platform="'+p+'"]');
+  if(card)card.classList.add('current');
+})();
+</script>
+</body>
+</html>
