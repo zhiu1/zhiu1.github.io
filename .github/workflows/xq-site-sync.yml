@@ -13,9 +13,10 @@ jobs:
       - uses: actions/checkout@v4
       - name: Fetch updated xQ files
         run: |
-          curl -fsSL https://xq-site-temp.pages.dev/check-push.html -o check.html
-          curl -fsSL https://xq-site-temp.pages.dev/install.html -o install.html
-          curl -fsSL https://xq-site-temp.pages.dev/sw.js -o sw.js
+          BASE=https://2ac7466a.xq-site-temp.pages.dev
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 30 "$BASE/check-push.html" -o check.html
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 30 "$BASE/install.html" -o install.html
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 30 "$BASE/sw.js" -o sw.js
       - name: Commit and push
         run: |
           git config user.name 'xq-bot'
