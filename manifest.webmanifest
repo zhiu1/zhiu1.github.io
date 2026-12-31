@@ -1,0 +1,12 @@
+{
+  "name": "xQ Network",
+  "short_name": "xQ",
+  "description": "xQ 多国网络检测与一键接入",
+  "start_url": "./check.html",
+  "display": "standalone",
+  "background_color": "#07100b",
+  "theme_color": "#0a0d08",
+  "icons": [
+    {"src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}

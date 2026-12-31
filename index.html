@@ -2,78 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>美国网络 · 云端订阅</title>
-<style>
-  :root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--txt:#f3f5f8;--muted:#9aa3b2;--red:#ff4d4f;--green:#22c55e;}
-  *{box-sizing:border-box}
-  body{margin:0;background:radial-gradient(1200px 500px at 20% -10%,#2a1a22 0,var(--bg) 55%);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;padding:18px 14px 40px;}
-  .wrap{max-width:680px;margin:0 auto}
-  .hero{background:linear-gradient(135deg,#23161c,#161923);border:1px solid var(--line);border-radius:18px;padding:20px 18px;margin-bottom:14px;}
-  .hero h1{font-size:22px;margin:0 0 8px;letter-spacing:.3px}
-  .pill{display:inline-flex;align-items:center;gap:7px;background:#12261a;border:1px solid #1f5134;color:#b8f5cd;border-radius:999px;padding:5px 11px;font-size:12px}
-  .dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-  .sub{color:var(--muted);font-size:13px;margin:10px 0 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0;}
-  .card h2{font-size:16px;margin:0 0 10px}
-  .urlbox{display:flex;gap:8px;align-items:stretch;margin:10px 0}
-  .url{flex:1;min-width:0;background:#0e1015;border:1px solid #2d3340;border-radius:10px;padding:10px 11px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;word-break:break-all;color:#dbe6ff}
-  button{appearance:none;border:0;border-radius:10px;background:var(--red);color:#fff;font-size:13px;font-weight:600;padding:0 14px;cursor:pointer;white-space:nowrap}
-  button:active{transform:scale(.98)}
-  button.ghost{background:#2a2f3a;color:#e6e9ef}
-  ol,ul{margin:8px 0 0;padding-left:20px;color:#cfd6e2;font-size:13.5px}
-  li{margin:5px 0}
-  .note{font-size:12.5px;color:var(--muted);margin-top:10px}
-  .warn{background:#2b2114;border:1px solid #574223;color:#ffe1b0;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:10px}
-  a{color:#9cc2ff}
-  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#fff;color:#111;padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:.2s;pointer-events:none;z-index:9}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=check.html">
+<title>xQ · 多国网络接入</title>
+<style>html,body{margin:0;height:100%;background:#07100b;color:#ffd76a;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center}a{color:#ffd76a;text-decoration:none;font-size:16px;font-weight:800}</style>
 </head>
-<body>
-<div class="wrap">
-  <div class="hero">
-    <h1>美国网络 · 云端订阅</h1>
-    <div class="pill"><span class="dot"></span>云端链接 · 电脑关机也能打开</div>
-    <p class="sub">支持 TikTok / Temu 美国站。把下面的订阅地址复制到手机代理 App 即可；也可以把本页发给别人一起用。</p>
-  </div>
-
-  <div class="card">
-    <h2>📱 主订阅地址（推荐）</h2>
-    <div class="urlbox"><div class="url" id="mainUrl">https://fastly.jsdelivr.net/gh/zhiu1/ggx-us-share@main/sub.yaml</div><button onclick="copyText(document.getElementById('mainUrl').innerText)">复制</button></div>
-    <div class="note"><b>怎么导入：</b>安卓用 FlClash / Clash Meta，iPhone 用 Stash / Shadowrocket，选择“从 URL 导入 / 添加订阅”，粘贴上面的地址并启用。</div>
-  </div>
-
-  <div class="card">
-    <h2>🔁 备用订阅地址</h2>
-    <div class="note">主地址偶尔打不开时，换下面任意一条试试：</div>
-    <div class="urlbox"><div class="url" id="u2">https://gcore.jsdelivr.net/gh/zhiu1/ggx-us-share@main/sub.yaml</div><button class="ghost" onclick="copyText(document.getElementById('u2').innerText)">复制</button></div>
-    <div class="urlbox"><div class="url" id="u3">https://testingcf.jsdelivr.net/gh/zhiu1/ggx-us-share@main/sub.yaml</div><button class="ghost" onclick="copyText(document.getElementById('u3').innerText)">复制</button></div>
-  </div>
-
-  <div class="card">
-    <h2>🛠 使用说明</h2>
-    <ol>
-      <li>导入订阅后，选择“自动选择”或任意一个美国节点。</li>
-      <li>TikTok 第一次打开会比较慢，等 15–25 秒再刷新一下。</li>
-      <li>云端订阅文件固定保存，<b>电脑关机也不影响已导入的手机使用</b>；但这些是免费美国节点，偶尔变慢或失效时在 App 里换一个节点即可。</li>
-    </ol>
-    <div class="warn">订阅里包含免费公共美国节点，链接谁拿到都能导入；建议只发给需要的人，不要公开发到群里。</div>
-  </div>
-</div>
-<div class="toast" id="toast">已复制</div>
-<script>
-  function copyText(t) {
-    function ok(){ var el=document.getElementById('toast'); el.classList.add('show'); setTimeout(function(){el.classList.remove('show');},1400); }
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(t).then(ok).catch(function(){ fallback(t, ok); });
-    } else { fallback(t, ok); }
-  }
-  function fallback(t, ok) {
-    var ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
-    try { document.execCommand('copy'); ok(); } catch(e) {}
-    document.body.removeChild(ta);
-  }
-</script>
-</body>
+<body><a href="check.html">正在进入 xQ…</a><script>location.replace('check.html');</script></body>
 </html>
