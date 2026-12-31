@@ -68,6 +68,20 @@
   .country .cf{font-size:18px;line-height:1}
   .country.on{background:linear-gradient(160deg,rgba(255,215,106,.22),rgba(255,180,50,.1));border-color:rgba(255,215,106,.65);color:#fff1c3;box-shadow:0 0 16px rgba(255,190,70,.16)}
   .country:active{transform:scale(.97)}
+  .tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .tier{position:relative;width:100%;margin:0;padding:10px 4px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#fff;font:inherit;font-size:10px;line-height:1.3;font-weight:600;letter-spacing:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;text-align:center}
+  .tier:active{transform:scale(.97)}
+  .tier .tier-num{font-size:10px;font-weight:800;color:rgba(255,224,156,.78);letter-spacing:.5px}
+  .tier b{font-size:11px;font-weight:800;color:#fff}
+  .tier small{font-size:8.5px;line-height:1.35;color:rgba(255,255,255,.52);font-weight:500}
+  .tier .tier-badge{position:absolute;top:-8px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:2px 6px;border-radius:999px;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-size:8px;font-weight:900;letter-spacing:.2px;box-shadow:0 4px 12px rgba(255,180,50,.3)}
+  .tier.rec{border-color:rgba(255,215,106,.36);background:linear-gradient(160deg,rgba(255,215,106,.13),rgba(255,180,50,.04));padding-top:14px}
+  .tier.on{background:linear-gradient(160deg,rgba(255,215,106,.24),rgba(255,180,50,.12));border-color:rgba(255,215,106,.78);box-shadow:0 0 18px rgba(255,190,70,.2)}
+  .tier.on b{color:#fff1c3}
+  .tier.on small{color:rgba(255,255,255,.72)}
+  .tier-tip{margin-top:7px;padding:8px 10px;border-radius:11px;background:rgba(77,240,184,.07);border:1px solid rgba(77,240,184,.18);font-size:10px;line-height:1.55;color:rgba(255,255,255,.78)}
+  .tier-tip b{color:#ffe6a3}
+  .tier-tip-sub{color:rgba(255,255,255,.52);font-size:9.5px}
   .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:11px;border-radius:16px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.17);transition:background .25s,border-color .25s}
   .switch-row.on{background:rgba(77,240,184,.08);border-color:rgba(77,240,184,.22)}
   .switch-copy{min-width:0}
@@ -200,7 +214,7 @@
 
 <div class="wrap" id="app" hidden>
   <div class="topbar">
-    <div class="brand"><div class="logo">x<span class="q">Q</span></div><div class="brand-txt"><b>xQ NETWORK</b><span>10 国配置 · 一键接入</span></div></div>
+    <div class="brand"><div class="logo">x<span class="q">Q</span></div><div class="brand-txt"><b>xQ NETWORK</b><span>10 国 · 三档流畅 · 一键接入</span></div></div>
     <div class="net-badge" id="badge"><i></i><span id="badgeText">CHECKING</span></div>
   </div>
   <div class="userbar" id="userbar"><div class="u-info" id="userInfo">—</div><button class="linkbtn" id="logoutBtn" type="button">退出登录</button></div>
@@ -217,6 +231,13 @@
     <div class="meta" id="meta"></div>
     <div class="section-label"><span>选择目标国家</span><small id="targetLabel">当前目标：美国 US</small></div>
     <div class="country-grid" id="countryGrid"></div>
+    <div class="section-label" style="margin-top:12px"><span>选择流畅档位</span><small id="tierLabel">当前：三档 · 直播极速</small></div>
+    <div class="tier-grid" id="tierGrid">
+      <button class="tier" type="button" data-tier="1" aria-pressed="false"><span class="tier-num">一档</span><b>稳定优先</b><small>聊天 / 网页<br>少切换更稳</small></button>
+      <button class="tier" type="button" data-tier="2" aria-pressed="false"><span class="tier-num">二档</span><b>视频流畅</b><small>刷短视频<br>自动均衡</small></button>
+      <button class="tier rec on" type="button" data-tier="3" aria-pressed="true"><span class="tier-badge">最流畅 · 推荐</span><span class="tier-num">三档</span><b>直播极速</b><small>看直播 / 视频通话<br>优先高带宽</small></button>
+    </div>
+    <div class="tier-tip" id="tierTip">👑 看直播、刷视频：直接选 <b>三档 · 直播极速</b>（最流畅，默认选中）<br><span class="tier-tip-sub">切换档位后，点下方绿色按钮重新导入配置即可生效。</span></div>
     <div class="switch-row" id="switchRow">
       <div class="switch-copy"><div class="switch-title" id="switchTitle">网络开关</div><div class="switch-sub" id="switchText">检测中…</div></div>
       <button class="switch-btn" id="vpnToggle" type="button" role="switch" aria-checked="false" aria-label="网络开关"><span class="knob"></span></button>
@@ -350,9 +371,16 @@
   if(!deviceId){deviceId='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('xq_device',deviceId);}
   var selected=localStorage.getItem('xq_country')||'us';
   if(!COUNTRIES.some(function(c){return c.code===selected;}))selected='us';
+  var TIERS={
+    1:{num:'一档',name:'稳定优先',tip:'一档适合<b>日常聊天、网页</b>；看直播请选 <b>三档 · 直播极速</b>。'},
+    2:{num:'二档',name:'视频流畅',tip:'二档适合<b>刷短视频</b>；看直播更推荐选 <b>三档 · 直播极速</b>（更流畅）。'},
+    3:{num:'三档',name:'直播极速',tip:'👑 <b>看直播、刷视频：直接选三档 · 直播极速</b>（最流畅，默认选中）'}
+  };
+  var tier=localStorage.getItem('xq_tier')||'3';
+  if(!TIERS[tier])tier='3';
 
   var me=null,settings={},authMode='login',checking=false,switching=false,vpnOn=false,lastCheck=0,hbTimer=null,deferredPrompt=null;
-  var IOS_PRIMARY={us:'xQ-US-4',fr:'xQ-FR-1',de:'xQ-DE-1',nl:'xQ-NL-1',jp:'xQ-JP-1',sg:'xQ-SG-1',th:'xQ-TH-4',in:'xQ-IN-1',kr:'xQ-KR-1',ca:'xQ-CA-1'};
+  var IOS_PRIMARY={us:'xQ-US-2',fr:'xQ-FR-1',de:'xQ-DE-1',nl:'xQ-NL-1',jp:'xQ-JP-1',sg:'xQ-SG-1',th:'xQ-TH-4',in:'xQ-IN-1',kr:'xQ-KR-1',ca:'xQ-CA-1'};
   var iosClient='karing';
   try{var savedClient=localStorage.getItem('xq_ios_client');if(savedClient==='shadowrocket'||savedClient==='karing')iosClient=savedClient;}catch(e){}
   var pendingIos=null;
@@ -658,9 +686,9 @@
 
   function renderPlatformHint(){
     var el=$('platformHint');
-    if(isIOS)el.innerHTML='iPhone 新手：选 Karing（免费）→ 点绿色「一键配置并开启」，到 Karing 点右上角「添加」，再回本页点一次就行。';
-    else if(isAndroid)el.innerHTML='安卓新手：点绿色「一键配置并开启」→ 到 FlClash 点保存 → 回本页再点一次开启。';
-    else el.innerHTML='电脑新手：点绿色「一键导入配置」→ 到 FlClash 点保存并打开「系统代理 / TUN」→ 回本页自动检测。';
+    if(isIOS)el.innerHTML='iPhone 新手：选国家和档位 → 选 Karing（免费）→ 点绿色「一键配置并开启」，到 Karing 点右上角「添加」，再回本页点一次就行。';
+    else if(isAndroid)el.innerHTML='安卓新手：选国家和档位 → 点绿色「一键配置并开启」→ 到 FlClash 点保存 → 回本页再点一次开启。';
+    else el.innerHTML='电脑新手：选国家和档位 → 点绿色「一键导入配置」→ 到 FlClash 点保存并打开「系统代理 / TUN」→ 回本页自动检测。';
   }
 
   function savePendingIos(p){
@@ -712,7 +740,7 @@
         btn.classList.add('next-step');
         btn.textContent='② 我已点“添加”，回本页一键开启';
         box.hidden=false;
-        box.innerHTML='<b>还差两步：</b>① 在 Karing 右上角点「添加」→ 提示成功后点「好的」；② 回到本页点上面绿色按钮，会自动连接。<br>若 Karing 没选中 xQ 配置：打开「我的配置」点一下 xQ-'+esc((pendingIos&&pendingIos.cc||selected).toUpperCase())+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
+        box.innerHTML='<b>还差两步：</b>① 在 Karing 右上角点「添加」→ 提示成功后点「好的」；② 回到本页点上面绿色按钮，会自动连接。<br>若 Karing 没选中 xQ 配置：打开「我的配置」点一下 '+esc(profileName((pendingIos&&pendingIos.cc)||selected))+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
       }else if(st==='connect'){
         btn.classList.add('next-step');
         btn.textContent='③ 还没成功？一键重新连接并检测';
@@ -730,7 +758,7 @@
         btn.classList.add('next-step');
         btn.textContent=isDesktop?'② 我已在 FlClash 保存，下一步':'② 我已点保存，回本页一键开启';
         box.hidden=false;
-        box.innerHTML=isDesktop?'<b>下一步：</b>点上面绿色按钮看最后一步；然后打开 FlClash → 配置 → 点 <b>xQ-'+esc(cc)+'</b> → 打开「系统代理 / TUN」。 <a href="#" id="iosReimport">重新打开导入页</a>':'<b>还差两步：</b>① 在 FlClash 点「保存 / 添加」；② 回到本页点上面绿色按钮，会调起 FlClash 开启。<br>若 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 xQ-'+esc(cc)+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
+        box.innerHTML=isDesktop?'<b>下一步：</b>点上面绿色按钮看最后一步；然后打开 FlClash → 配置 → 点 <b>'+esc(profileName((pendingClash&&pendingClash.cc)||selected))+'</b> → 打开「系统代理 / TUN」。 <a href="#" id="iosReimport">重新打开导入页</a>':'<b>还差两步：</b>① 在 FlClash 点「保存 / 添加」；② 回到本页点上面绿色按钮，会调起 FlClash 开启。<br>若 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 '+esc(profileName((pendingClash&&pendingClash.cc)||selected))+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
       }else if(cs==='connect'){
         btn.classList.add('next-step');
         btn.textContent=isDesktop?'③ 我已知晓，自动检测':'③ 还没成功？一键重新连接并检测';
@@ -756,6 +784,26 @@
     });
     var t=countryOf(selected);$('targetLabel').textContent='当前目标：'+t.name+' '+t.code.toUpperCase();$('switchTitle').textContent=t.name+'网络开关';
     renderIosStep();
+  }
+
+  function renderTiers(){
+    var wrap=$('tierGrid');if(!wrap)return;
+    wrap.querySelectorAll('.tier').forEach(function(b){
+      var on=b.getAttribute('data-tier')===tier;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+    });
+    var t=TIERS[tier]||TIERS['3'];
+    var lbl=$('tierLabel');if(lbl)lbl.textContent='当前：'+t.num+' · '+t.name;
+    var tip=$('tierTip');
+    if(tip)tip.innerHTML=t.tip+'<br><span class="tier-tip-sub">切换档位后，点下方绿色按钮重新导入配置即可生效。</span>';
+  }
+
+  function setTier(t){
+    if(!TIERS[t]||t===tier)return;
+    tier=t;try{localStorage.setItem('xq_tier',tier);}catch(e){}
+    savePendingIos(null);savePendingClash(null);
+    renderTiers();renderIosStep();renderGuide();
+    toast('已切换为'+TIERS[tier].num+' · '+TIERS[tier].name+'，点绿色按钮重新导入生效',3600);
   }
 
   function fetchJSON(url,timeout){
@@ -806,7 +854,8 @@
     });
   }
 
-  function subUrl(cc,fmt){return API+'/api/sub?token='+encodeURIComponent(token)+'&country='+encodeURIComponent(cc)+'&format='+fmt;}
+  function subUrl(cc,fmt){return API+'/api/sub?token='+encodeURIComponent(token)+'&country='+encodeURIComponent(cc)+'&format='+fmt+'&tier='+encodeURIComponent(tier);}
+  function profileName(cc){return 'xQ-'+String(cc).toUpperCase()+'-'+tier+'档';}
 
   function openKaringImport(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
@@ -814,7 +863,7 @@
     savePendingIos({cc:cc,client:'karing',stage:'import',ts:Date.now()});
     renderIosStep();
     if($('guideModal').hidden){renderGuide();$('guideModal').hidden=false;document.body.style.overflow='hidden';try{localStorage.setItem('xq_guide_seen','1');}catch(e){}}
-    location.href='karing://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+    location.href='karing://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent(profileName(cc));
     toast('已打开 Karing：点右上角「添加」，成功后回本页',4200);
     setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
   }
@@ -836,7 +885,7 @@
     savePendingClash({cc:cc,stage:'import',ts:Date.now()});
     renderIosStep();
     if($('guideModal').hidden){renderGuide();$('guideModal').hidden=false;document.body.style.overflow='hidden';try{localStorage.setItem('xq_guide_seen','1');}catch(e){}}
-    location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+    location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent(profileName(cc));
     toast(isDesktop?'已打开 FlClash：点「保存 / 添加」配置':'已打开 FlClash：点「保存」，成功后回本页',4200);
     setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
   }
@@ -874,7 +923,7 @@
         var b=btoa(url);
         savePendingIos({cc:cc,node:node,client:'shadowrocket',stage:'added',ts:Date.now()});
         renderIosStep();
-        location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
+        location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent(profileName(cc));
         toast('正在调起小火箭导入；完成后回本页再点一次绿色按钮',3800);
         setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1600);
         return;
@@ -911,31 +960,31 @@
 
   function renderGuide(){
     var box=$('guideSteps');if(!box)return;
-    var st=guideState(),isSR=isIOS&&iosClient==='shadowrocket',cc=selected.toUpperCase(),cn=esc(countryOf(selected).name);
+    var st=guideState(),isSR=isIOS&&iosClient==='shadowrocket',cc=selected.toUpperCase(),cn=esc(countryOf(selected).name),pname=esc(profileName(selected));
     var cur=(st==='done')?3:(st==='import')?2:(st==='connect')?3:1;
     var steps=[];
     if(isSR){
       steps=[
         {n:1,t:'点绿色按钮，自动打开小火箭导入',p:'回到本页点下面的按钮，小火箭会弹出导入确认，点<b>「允许」/「添加」</b>即可，不用自己复制网址。'},
-        {n:2,t:'回本页再点一次，自动选中 xQ 节点',p:'回到本页点绿色按钮，会自动选中 <b>xQ-'+cc+'</b> 节点；如果 VPN 还没开，回本页点一下「网络开关」。'},
+        {n:2,t:'回本页再点一次，自动选中 xQ 节点',p:'回到本页点绿色按钮，会自动选中 <b>'+pname+'</b> 节点；如果 VPN 还没开，回本页点一下「网络开关」。'},
         {n:3,t:'等自动检测，显示目标国家就成功',p:'连接后本页会自动检测出口地区，显示 <b>'+cn+' '+cc+'</b> 就说明开启成功。'}
       ];
     }else if(isIOS){
       steps=[
         {n:1,t:'点绿色按钮，自动填好 Karing 订阅',p:'点下面按钮会自动跳到 Karing，并已经把节点地址填好。<b>你只需要点 Karing 右上角的「添加」→「好的」</b>，不用自己复制粘贴。'},
-        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 页面点绿色按钮，会调起 Karing 连接。如果 Karing 当前配置不是 xQ：点<b>「我的配置」→ 点一下 xQ-'+cc+'</b>；再点底部盾牌开关，<b>允许添加 VPN</b>。'},
+        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 页面点绿色按钮，会调起 Karing 连接。如果 Karing 当前配置不是 xQ：点<b>「我的配置」→ 点一下 '+pname+'</b>；再点底部盾牌开关，<b>允许添加 VPN</b>。'},
         {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+cn+' '+cc+'</b> 就成功了。以后每次只需打开网页点「网络开关」。'}
       ];
     }else if(isAndroid){
       steps=[
         {n:1,t:'点绿色按钮，自动打开 FlClash 导入',p:'点下面按钮会自动跳到 FlClash，并把节点地址填好。只需点 <b>「保存 / 添加」</b> 确认，不用自己复制粘贴。'},
-        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 点绿色按钮，会自动调起 FlClash 开启；第一次弹 VPN 授权点<b>「允许」</b>。如果 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 <b>xQ-'+cc+'</b>。'},
+        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 点绿色按钮，会自动调起 FlClash 开启；第一次弹 VPN 授权点<b>「允许」</b>。如果 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 <b>'+pname+'</b>。'},
         {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+cn+' '+cc+'</b> 就成功。以后每次只需打开网页点「网络开关」。'}
       ];
     }else{
       steps=[
         {n:1,t:'点绿色按钮，自动打开 FlClash 导入',p:'点下面按钮会调起 FlClash 并填好节点地址，点 <b>「保存 / 添加」</b> 确认即可。'},
-        {n:2,t:'打开 FlClash，打开「系统代理 / TUN」',p:'打开 FlClash → <b>配置</b> → 点 <b>xQ-'+cc+'</b> → 打开<b>「系统代理 / TUN」</b>开关。电脑浏览器不能替 FlClash 点这个开关，这是系统安全限制。'},
+        {n:2,t:'打开 FlClash，打开「系统代理 / TUN」',p:'打开 FlClash → <b>配置</b> → 点 <b>'+pname+'</b> → 打开<b>「系统代理 / TUN」</b>开关。电脑浏览器不能替 FlClash 点这个开关，这是系统安全限制。'},
         {n:3,t:'回本页自动检测，显示目标国家即成功',p:'保持 FlClash 开着，回到本页会自动检测；显示 <b>'+cn+' '+cc+'</b> 就成功了。以后打开网页点一下网络开关即可。'}
       ];
     }
@@ -981,7 +1030,7 @@
         $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 FlClash 保存配置 → 打开系统代理 → 回本页检测成功。';
       }else if(st==='import'){
         main.textContent='② 我已在 FlClash 保存，看下一步';
-        $('guideSummary').innerHTML='<b>现在做第 2 步：</b>打开 FlClash → 配置 → 点 xQ-'+cc+' → 打开「系统代理 / TUN」开关。';
+        $('guideSummary').innerHTML='<b>现在做第 2 步：</b>打开 FlClash → 配置 → 点 '+pname+' → 打开「系统代理 / TUN」开关。';
       }else if(st==='connect'){
         main.textContent='③ 我已知晓，重新自动检测';
         $('guideSummary').innerHTML='<b>最后一步：</b>在 FlClash 打开「系统代理 / TUN」后，回到本页点下面按钮检测；显示 '+cn+' '+cc+' 就成功。';
@@ -1192,9 +1241,13 @@
   $('copyBtn').addEventListener('click',function(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
     var url=subUrl(selected,(isIOS&&iosClient==='shadowrocket')?'sr':'clash');
-    function ok(){toast('已复制当前国家订阅地址（'+(isIOS&&iosClient==='shadowrocket'?'小火箭':'Clash/Karing')+'）');}
+    function ok(){toast('已复制当前国家订阅地址（'+TIERS[tier].num+' · '+(isIOS&&iosClient==='shadowrocket'?'小火箭':'Clash/Karing')+'）');}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');});}
     else showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');
+  });
+  $('tierGrid').addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-tier]');if(!b)return;
+    setTier(b.getAttribute('data-tier'));
   });
   $('iosClientPick').addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('button[data-client]');if(!b)return;
@@ -1219,7 +1272,7 @@
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
 
   // boot
-  renderGrid();renderClientPick();renderPlatformHint();setAuthMode('login');startTelemetryCapture();
+  renderGrid();renderTiers();renderClientPick();renderPlatformHint();setAuthMode('login');startTelemetryCapture();
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
   if(token){showGate('login');$('gate').hidden=false;loadMe();}else{showGate('login');}
 })();
