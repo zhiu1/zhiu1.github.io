@@ -20,10 +20,11 @@ jobs:
           curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/check.html' -o check.html
           curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/install.html' -o install.html
           curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/sw.js' -o sw.js
+          curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/tiktok.html' -o tiktok.html
       - name: Commit and push
         run: |
           git config user.name 'xq-sync-bot'
           git config user.email 'xq-sync-bot@users.noreply.github.com'
-          git add check.html install.html sw.js
-          git diff --cached --quiet || git commit -m 'Update xQ: beginner one-click guide for iPhone Android PC'
+          git add check.html install.html sw.js tiktok.html
+          git diff --cached --quiet || git commit -m 'Update xQ: add TikTok Android download link'
           git push
