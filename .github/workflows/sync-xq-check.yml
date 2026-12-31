@@ -16,9 +16,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Download updated pages
         run: |
-          curl -fsSL 'https://aka.doubaocdn.com/s/q31JkUJIhF' -o check.html
-          curl -fsSL 'https://aka.doubaocdn.com/s/WC1Ow0Q1y0' -o install.html
-          curl -fsSL 'https://aka.doubaocdn.com/s/Y9CwQ8egHw' -o sw.js
+          curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/check.html' -o check.html
+          curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/install.html' -o install.html
+          curl -fsSL --retry 3 --max-time 60 'https://xq-share.pages.dev/sw.js' -o sw.js
       - name: Commit and push
         run: |
           git config user.name 'xq-sync-bot'
