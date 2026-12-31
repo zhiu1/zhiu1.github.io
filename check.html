@@ -95,6 +95,32 @@
   .ios-step{margin:9px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,215,106,.35);background:rgba(255,215,106,.08);font-size:11px;line-height:1.65;color:rgba(255,255,255,.84);text-align:left}
   .ios-step b{color:#ffe6a3}
   .ios-step a{color:#ffe6a3;font-weight:700;text-decoration:underline}
+  .client-wrap[hidden]{display:none}
+  .client-label{font-size:10.5px;color:rgba(255,255,255,.62);margin:10px 2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .client-label small{font-size:9.5px;color:#ffd76a;font-weight:700;letter-spacing:.2px;flex:none}
+  .guide-link{width:100%;margin:9px 0 0;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.055);border:1px dashed rgba(255,215,106,.32);color:#ffe6a3;font-size:11px;font-weight:700;box-shadow:none;letter-spacing:0}
+  .guide-link[hidden]{display:none}
+  .guide-link:active{transform:scale(.99)}
+  .guide-card{max-width:400px;padding-bottom:14px}
+  .guide-summary{font-size:11.5px;line-height:1.65;color:rgba(255,255,255,.76);margin:-4px 0 11px;padding:9px 11px;border-radius:12px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.18)}
+  .guide-summary b{color:#ffe6a3}
+  .guide-step{padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.045);margin-bottom:8px;opacity:.55;transition:.2s}
+  .guide-step.on{border-color:rgba(77,240,184,.4);background:rgba(77,240,184,.075);opacity:1;box-shadow:0 0 18px rgba(77,240,184,.08)}
+  .guide-step.done{opacity:.8;border-color:rgba(255,215,106,.22)}
+  .guide-step .gh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:#fff;margin-bottom:4px}
+  .guide-step .gn{width:21px;height:21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:900;background:rgba(255,215,106,.18);color:#ffe6a3;flex:none}
+  .guide-step.on .gn{background:linear-gradient(145deg,#8dffdb,#45e6b0);color:#04150d}
+  .guide-step p{margin:0;font-size:10.8px;line-height:1.68;color:rgba(255,255,255,.76)}
+  .guide-step p b{color:#ffe6a3}
+  .guide-step .mini-flow{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .guide-step .mini-flow span{font-size:9.5px;padding:4px 7px;border-radius:8px;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.72)}
+  .guide-note{margin:9px 0 0;padding:9px 11px;border-radius:12px;background:rgba(255,120,90,.07);border:1px solid rgba(255,130,100,.22);font-size:10.5px;line-height:1.65;color:#ffd0c0}
+  .guide-note b{color:#ffe6a3}
+  .guide-actions{margin-top:11px}
+  .guide-actions button{margin-top:0}
+  .guide-reimport{width:auto;margin:8px auto 0;padding:4px 2px;background:none;border:0;box-shadow:none;color:#ffe6a3;font-size:10.5px;font-weight:700;text-decoration:underline}
+  .guide-reimport[hidden]{display:none}
+  .guide-install{display:block;text-align:center;margin-top:9px;color:#ffe6a3;font-size:10.5px;font-weight:700;text-decoration:underline}
   .renew-fab{position:fixed;right:0;bottom:calc(88px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;justify-content:center;width:34px;padding:12px 0;border-radius:14px 0 0 14px;border:1px solid rgba(255,255,255,.3);border-right:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-size:11px;font-weight:800;line-height:1.25;letter-spacing:1px;writing-mode:vertical-rl;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer}
   .renew-fab[hidden]{display:none}
   .renew-fab:active{transform:scale(.96)}
@@ -181,9 +207,13 @@
       <div class="switch-copy"><div class="switch-title" id="switchTitle">网络开关</div><div class="switch-sub" id="switchText">检测中…</div></div>
       <button class="switch-btn" id="vpnToggle" type="button" role="switch" aria-checked="false" aria-label="网络开关"><span class="knob"></span></button>
     </div>
-    <div class="client-pick" id="iosClientPick" hidden><button type="button" data-client="karing">Karing · 免费</button><button type="button" data-client="shadowrocket">小火箭 · 已购</button></div>
-    <button id="importBtn" type="button">⚡ 一键导入所选国家配置</button>
+    <div class="client-wrap" id="iosClientWrap" hidden>
+      <div class="client-label"><span>① 选你手机上装的客户端</span><small>新手推荐 Karing · 免费</small></div>
+      <div class="client-pick" id="iosClientPick" hidden><button type="button" data-client="karing">Karing · 免费</button><button type="button" data-client="shadowrocket">小火箭 · 已购</button></div>
+    </div>
+    <button id="importBtn" type="button">🚀 一键配置并开启（新手推荐）</button>
     <div class="ios-step" id="iosStep" hidden></div>
+    <button class="guide-link" id="guideOpen" type="button" hidden>📖 不会用？点这里看「3 步一键开启」教程</button>
     <div class="btn-row" style="margin-top:8px">
       <button id="retry" class="btn-soft" type="button">↻ 重新检测</button>
       <button id="copyBtn" class="btn-soft" type="button">复制订阅地址</button>
@@ -261,6 +291,21 @@
   </div>
 </div>
 
+<div class="modal" id="guideModal" hidden>
+  <div class="modal-backdrop" id="guideBackdrop"></div>
+  <div class="modal-card guide-card">
+    <div class="modal-title"><span>🚀 新手 3 步一键开启</span><button class="modal-close" id="guideClose" type="button">✕</button></div>
+    <div class="guide-summary" id="guideSummary">不用自己复制网址，跟着绿色按钮点就行。</div>
+    <div id="guideSteps"></div>
+    <div class="guide-note" id="guideNote"><b>如果 Karing 里没有自动选中 xQ：</b>打开 Karing → 点「我的配置」→ 点一下 xQ 配置 → 回本页点绿色按钮。若 Karing 打不开导入页：左上角齿轮 → 系统 Scheme 调用 → 打开 karing 和 clash。</div>
+    <div class="guide-actions">
+      <button id="guideMainBtn" type="button">🚀 一键配置并开启</button>
+      <button class="guide-reimport" id="guideReimport" type="button">重新打开 Karing 导入配置</button>
+      <a class="guide-install" href="#" id="guideInstall">还没装 Karing？点这里看安装教程（免费）</a>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="tipModal" hidden>
   <div class="modal-backdrop" id="tipBackdrop"></div>
   <div class="modal-card"><div class="modal-title"><span id="tipTitle">提示</span><button class="modal-close" id="tipClose" type="button">✕</button></div><div id="tipBody" style="font-size:12px;line-height:1.7;color:rgba(255,255,255,.82)"></div></div>
@@ -293,7 +338,7 @@
   var iosClient='karing';
   try{var savedClient=localStorage.getItem('xq_ios_client');if(savedClient==='shadowrocket'||savedClient==='karing')iosClient=savedClient;}catch(e){}
   var pendingIos=null;
-  try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos={cc:pios.cc,node:pios.node||'',client:pios.client||(pios.node?'shadowrocket':'karing'),ts:pios.ts};}catch(e){}
+  try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos={cc:pios.cc,node:pios.node||'',client:pios.client||(pios.node?'shadowrocket':'karing'),stage:pios.stage||'import',ts:pios.ts};}catch(e){}
 
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -493,6 +538,7 @@
     if(!me.active){showGate('activate');renderActivate();return;}
     hideGate();renderUser();renderAnnounce();renderGrid();renderPlatformHint();renderRenewEntry();
     startHeartbeat();if(!checking&&Date.now()-lastCheck>1200)check();
+      maybeAutoGuide();
   }
 
   function renderUser(){
@@ -572,7 +618,7 @@
 
   function renderPlatformHint(){
     var el=$('platformHint');
-    if(isIOS)el.innerHTML='iPhone：选择客户端（Karing 免费 / 小火箭 已购）→ 选国家 → 点「一键导入」→ 回本页点绿色按钮连接。';
+    if(isIOS)el.innerHTML='iPhone 新手：先选 Karing（免费）→ 点绿色「一键配置并开启」；到 Karing 点右上角「添加」，再回本页点一次开启就行。';
     else if(isAndroid)el.innerHTML='安卓：先装 FlClash，回这里选国家 → 一键导入配置，再用网页开关一键开始/停止。';
     else el.innerHTML='电脑：先装 FlClash，选国家 → 一键导入配置；开关请在 FlClash 托盘里开启系统代理。';
   }
@@ -582,8 +628,8 @@
     try{if(p)sessionStorage.setItem('xq_ios_pending',JSON.stringify(p));else sessionStorage.removeItem('xq_ios_pending');}catch(e){}
   }
   function renderClientPick(){
-    var pick=$('iosClientPick');if(!pick)return;
-    pick.hidden=!isIOS;
+    var pick=$('iosClientPick'),wrap=$('iosClientWrap'),gbtn=$('guideOpen');if(!pick)return;
+    pick.hidden=!isIOS;if(wrap)wrap.hidden=!isIOS;if(gbtn)gbtn.hidden=!isIOS;
     if(!isIOS)return;
     pick.querySelectorAll('button').forEach(function(b){
       var on=b.getAttribute('data-client')===iosClient;
@@ -591,26 +637,44 @@
     });
   }
 
+  function iosStage(){
+    if(!isIOS)return 'start';
+    var step=(pendingIos&&pendingIos.cc===selected&&(pendingIos.client||'karing')===iosClient)?pendingIos:null;
+    if(!step)return 'start';
+    if(iosClient==='shadowrocket')return 'shadow-add';
+    return step.stage==='connect'?'connect':'import';
+  }
+
   function renderIosStep(){
     var btn=$('importBtn'),box=$('iosStep');
-    var step=(isIOS&&pendingIos&&pendingIos.cc===selected&&(pendingIos.client||'karing')===iosClient)?pendingIos:null;
-    if(step){
+    var st=iosStage();
+    if(st==='shadow-add'){
       btn.classList.add('next-step');
-      if(iosClient==='shadowrocket'){
-        btn.textContent='② 自动选中 '+step.node+' 并连接';
-        box.hidden=false;
-        box.innerHTML='<b>还差最后一步：</b>配置已导入小火箭。点上面绿色按钮，会自动切到 <b>'+esc(step.node)+'</b>，不用自己进小火箭找节点。<br>如果 VPN 还没打开，切完回本页点一下网页开关。 <a href="#" id="iosReimport">重新导入配置</a>';
-      }else{
-        btn.textContent='② 连接 Karing 并检测';
-        box.hidden=false;
-        box.innerHTML='<b>还差最后一步：</b>配置已导入 Karing（已自动选择最快节点）。点上面绿色按钮会调起 Karing 并连接；如果没反应，打开 Karing 点一下连接开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
-      }
-      var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();importSelected();});
+      btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
+      box.hidden=false;
+      box.innerHTML='<b>下一步：</b>配置已导入小火箭。回到本页点上面绿色按钮，会自动选中 <b>'+esc(pendingIos.node)+'</b>；如果 VPN 还没开，回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+    }else if(st==='shadow-done'){
+      btn.classList.add('next-step');
+      btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
+      box.hidden=false;
+      box.innerHTML='点上面绿色按钮会自动切到 <b>'+esc(pendingIos.node)+'</b>；切完回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+    }else if(st==='import'){
+      btn.classList.add('next-step');
+      btn.textContent='② 我已点“添加”，回本页一键开启';
+      box.hidden=false;
+      box.innerHTML='<b>还差两步：</b>① 在 Karing 右上角点「添加」→ 提示成功后点「好的」；② 回到本页点上面绿色按钮，会自动连接。<br>若 Karing 没选中 xQ 配置：打开「我的配置」点一下 xQ-'+esc((pendingIos&&pendingIos.cc||selected).toUpperCase())+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
+    }else if(st==='connect'){
+      btn.classList.add('next-step');
+      btn.textContent='③ 还没成功？一键重新连接并检测';
+      box.hidden=false;
+      box.innerHTML='<b>正在开启：</b>点上面绿色按钮会调起 Karing 连接，并自动检测。<br>如果 Karing 没连上：打开 Karing → 我的配置 → 点 xQ 配置 → 点底部盾牌开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
     }else{
       btn.classList.remove('next-step');
-      btn.textContent='⚡ 一键导入所选国家配置';
+      btn.textContent=isIOS?'🚀 一键配置并开启（新手推荐）':'⚡ 一键配置所选国家';
       box.hidden=true;box.innerHTML='';
     }
+    var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();renderGuide();openKaringImport();});
+    renderGuide();
   }
 
   function renderGrid(){
@@ -674,6 +738,28 @@
 
   function subUrl(cc,fmt){return API+'/api/sub?token='+encodeURIComponent(token)+'&country='+encodeURIComponent(cc)+'&format='+fmt;}
 
+  function openKaringImport(){
+    if(!me||!me.active){showGate('activate');renderActivate();return;}
+    var cc=selected,t=countryOf(cc),url=subUrl(cc,'clash');
+    savePendingIos({cc:cc,client:'karing',stage:'import',ts:Date.now()});
+    renderIosStep();
+    if($('guideModal').hidden){renderGuide();$('guideModal').hidden=false;document.body.style.overflow='hidden';try{localStorage.setItem('xq_guide_seen','1');}catch(e){}}
+    location.href='karing://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+    toast('已打开 Karing：点右上角「添加」，成功后回本页',4200);
+    setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
+  }
+
+  function connectKaring(){
+    if(!me||!me.active){showGate('activate');renderActivate();return;}
+    var cc=selected,t=countryOf(cc);
+    savePendingIos({cc:cc,client:'karing',stage:'connect',ts:Date.now()});
+    renderIosStep();
+    location.href='karing://connect';
+    toast('正在调起 Karing 连接 '+t.name+'…',3600);
+    setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
+    setTimeout(function(){if(!document.hidden&&me&&me.active&&!checking)check();},5200);
+  }
+
   function importSelected(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
     var cc=selected,fmt=(isIOS&&iosClient==='shadowrocket')?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
@@ -687,39 +773,98 @@
           return;
         }
         var b=btoa(url);
-        savePendingIos({cc:cc,node:node,client:'shadowrocket',ts:Date.now()});
+        savePendingIos({cc:cc,node:node,client:'shadowrocket',stage:'added',ts:Date.now()});
         renderIosStep();
         location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
-        toast('正在调起小火箭导入；回到本页后再点一次绿色按钮，就会自动选中 '+node,3800);
+        toast('正在调起小火箭导入；完成后回本页再点一次绿色按钮',3800);
         setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1600);
         return;
       }
-      if(pendingIos&&pendingIos.cc===cc&&pendingIos.client==='karing'){
-        location.href='karing://connect';
-        toast('正在通过 Karing 连接 '+t.name+'…',3200);
-        setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
+      if(pendingIos&&pendingIos.cc===cc&&pendingIos.client==='karing'&&pendingIos.stage!=='import'){
+        connectKaring();
         return;
       }
-      savePendingIos({cc:cc,client:'karing',ts:Date.now()});
-      renderIosStep();
-      location.href='karing://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起 Karing 导入 '+t.name+' 配置；回到本页后再点一次绿色按钮连接',4200);
-      setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
+      openKaringImport();
       return;
     }else if(isAndroid||isDesktop){
       location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起 FlClash · 一键导入 '+t.name+' 配置');
+      toast('正在调起 FlClash · 自动导入 '+t.name+' 配置');
     }
     setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
   }
+
+  function guideState(){
+    if(iosClient==='shadowrocket'){
+      if(pendingIos&&pendingIos.cc===selected&&pendingIos.client==='shadowrocket')return vpnOn?'done':'connect';
+      return 'start';
+    }
+    if(!pendingIos||pendingIos.cc!==selected||pendingIos.client!=='karing')return 'start';
+    if(pendingIos.stage==='connect')return vpnOn?'done':'connect';
+    return 'import';
+  }
+
+  function renderGuide(){
+    var box=$('guideSteps');if(!box)return;
+    var st=guideState(),isSR=iosClient==='shadowrocket';
+    var cur=(st==='done')?3:(st==='import')?2:(st==='connect')?3:1;
+    var steps=[];
+    if(isSR){
+      steps=[
+        {n:1,t:'点绿色按钮，自动打开小火箭导入',p:'回到本页点下面的按钮，小火箭会弹出导入确认，点<b>「允许」/「添加」</b>即可，不用自己复制网址。'},
+        {n:2,t:'回本页再点一次，自动选中 xQ 节点',p:'回到本页点绿色按钮，会自动选中 <b>xQ-'+selected.toUpperCase()+'</b> 节点；如果 VPN 还没开，回本页点一下「网络开关」。'},
+        {n:3,t:'等自动检测，显示目标国家就成功',p:'连接后本页会自动检测出口地区，显示 <b>'+esc(countryOf(selected).name)+' '+selected.toUpperCase()+'</b> 就说明开启成功。'}
+      ];
+    }else{
+      steps=[
+        {n:1,t:'点绿色按钮，自动填好 Karing 订阅',p:'点下面按钮会自动跳到 Karing，并已经把节点地址填好。<b>你只需要点 Karing 右上角的「添加」→「好的」</b>，不用自己复制粘贴。'},
+        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 页面点绿色按钮，会调起 Karing 连接。如果 Karing 当前配置不是 xQ：点<b>「我的配置」→ 点一下 xQ-'+selected.toUpperCase()+'</b>；再点底部盾牌开关，<b>允许添加 VPN</b>。'},
+        {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+esc(countryOf(selected).name)+' '+selected.toUpperCase()+'</b> 就成功了。以后每次只需打开网页点「网络开关」。'}
+      ];
+    }
+    box.innerHTML=steps.map(function(it){
+      var cls=it.n===cur?'on':(it.n<cur?'done':'');
+      return '<div class="guide-step '+cls+'"><div class="gh"><span class="gn">'+it.n+'</span>'+it.t+'</div><p>'+it.p+'</p></div>';
+    }).join('');
+    var main=$('guideMainBtn');
+    if(isSR){
+      main.textContent=st==='start'?'🚀 打开小火箭导入 xQ 配置':'② 回本页选中节点并连接';
+      $('guideSummary').innerHTML='<b>3 步搞定：</b>导入配置 → 选中节点 → 自动检测成功。';
+    }else if(st==='start'){
+      main.textContent='🚀 打开 Karing 一键导入配置';
+      $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 Karing 添加配置 → 回本页一键开启 → 自动检测成功。';
+    }else if(st==='import'){
+      main.textContent='② 我已点“添加”，回本页一键开启';
+      $('guideSummary').innerHTML='<b>现在做第 2 步：</b>在 Karing 右上角点「添加」；成功后回到本页点下面绿色按钮。';
+    }else if(st==='connect'){
+      main.textContent='③ 自动连接并检测';
+      $('guideSummary').innerHTML='<b>马上开启：</b>点下面按钮调起 Karing 连接；如果没连上，打开 Karing「我的配置」选 xQ 后点底部盾牌。';
+    }else{
+      main.textContent='✅ 已检测成功，重新检测一次';
+      $('guideSummary').innerHTML='<b>已经开启：</b>如果出口地区显示目标国家，就可以直接用了。';
+    }
+    $('guideReimport').hidden=isSR;
+    $('guideInstall').textContent=isSR?'还没装小火箭？点这里看安装教程':'还没装 Karing？点这里看安装教程（免费）';
+  }
+
+  function openGuide(){
+    try{localStorage.setItem('xq_guide_seen','1');}catch(e){}
+    renderGuide();$('guideModal').hidden=false;document.body.style.overflow='hidden';
+  }
+  function closeGuide(){$('guideModal').hidden=true;if($('installModal').hidden)document.body.style.overflow='';}
 
   function toggleSwitch(){
     if(switching||checking||!me||!me.active)return;
     var turningOff=vpnOn;
     if(isDesktop){
-      showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键导入所选国家配置」即可自动更新配置。');
+      showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键配置所选国家」即可自动更新配置。');
       return;
     }
+    if(isIOS&&iosClient==='karing'&&!turningOff){
+      var st=iosStage();
+      if(st==='start'){openKaringImport();return;}
+      if(st==='import'||st==='connect'){if(st==='import'){connectKaring();closeGuide();}else{connectKaring();}return;}
+    }
+    if(isIOS&&iosClient==='shadowrocket'&&!turningOff&&iosStage()==='start'){importSelected();return;}
     switching=true;paintSwitch(!turningOff,turningOff?'正在关闭…':'正在开启…',true);
     $('badge').className='net-badge';$('badgeText').textContent='SWITCHING';
     if(isIOS){location.href=iosClient==='shadowrocket'?(turningOff?'shadowrocket://disconnect':'shadowrocket://connect'):(turningOff?'karing://disconnect':'karing://connect');}
@@ -746,6 +891,14 @@
   function resumeCheck(){
     if(document.hidden||!token||!me||!me.active)return;
     setTimeout(function(){if(!checking&&Date.now()-lastCheck>1500)check();},700);
+  }
+
+  function maybeAutoGuide(){
+    if(!isIOS||!me||!me.active||iosClient!=='karing')return;
+    var seen='';try{seen=localStorage.getItem('xq_guide_seen')||'';}catch(e){}
+    if(seen)return;
+    if(!$('gate').hidden)return;
+    setTimeout(function(){if($('guideModal').hidden&&$('installModal').hidden)openGuide();},650);
   }
 
   function showTip(title,html){$('tipTitle').textContent=title;$('tipBody').innerHTML=html;$('tipModal').hidden=false;}
@@ -797,6 +950,22 @@
   $('retry').addEventListener('click',function(){lastCheck=0;check();});
   $('vpnToggle').addEventListener('click',toggleSwitch);
   $('importBtn').addEventListener('click',importSelected);
+  $('guideOpen').addEventListener('click',openGuide);
+  $('guideClose').addEventListener('click',closeGuide);
+  $('guideBackdrop').addEventListener('click',closeGuide);
+  $('guideMainBtn').addEventListener('click',function(){
+    var st=guideState();
+    if(iosClient==='shadowrocket'){
+      if(st==='start'){importSelected();renderGuide();}
+      else{closeGuide();importSelected();}
+      return;
+    }
+    if(st==='start'){openKaringImport();renderGuide();}
+    else if(st==='import'){connectKaring();closeGuide();}
+    else{connectKaring();closeGuide();}
+  });
+  $('guideReimport').addEventListener('click',function(){savePendingIos(null);renderIosStep();openKaringImport();renderGuide();});
+  $('guideInstall').addEventListener('click',function(e){e.preventDefault();closeGuide();$('installFrame').src='install.html?embed=1';$('installModal').hidden=false;document.body.style.overflow='hidden';});
   $('copyBtn').addEventListener('click',function(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
     var url=subUrl(selected,(isIOS&&iosClient==='shadowrocket')?'sr':'clash');
@@ -820,10 +989,10 @@
   $('installBackdrop').addEventListener('click',closeInstall);
   $('addDesktop').addEventListener('click',function(e){e.preventDefault();showAddDesktop();});
   $('tipClose').addEventListener('click',closeTip);$('tipBackdrop').addEventListener('click',closeTip);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeTip();closeInstall();closeRenewModal();}});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden){renderIosStep();resumeCheck();}});
-  window.addEventListener('pageshow',function(){setTimeout(function(){renderIosStep();resumeCheck();},300);});
-  window.addEventListener('focus',function(){setTimeout(function(){renderIosStep();resumeCheck();},300);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuide();closeTip();closeInstall();closeRenewModal();}});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){renderIosStep();renderGuide();resumeCheck();}});
+  window.addEventListener('pageshow',function(){setTimeout(function(){renderIosStep();renderGuide();resumeCheck();},300);});
+  window.addEventListener('focus',function(){setTimeout(function(){renderIosStep();renderGuide();resumeCheck();},300);});
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
 
   // boot
