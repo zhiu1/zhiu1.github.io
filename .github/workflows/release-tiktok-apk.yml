@@ -1,0 +1,42 @@
+name: release-tiktok-apk
+
+on:
+  push:
+    paths:
+      - '.github/workflows/release-tiktok-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download TikTok Android APK
+        run: |
+          curl -fL --retry 4 --retry-delay 3 --max-time 600 \
+            -A 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' \
+            'https://kdx14.657192.com/android/com.zhiliaoapp.musically.v48.4.2.apk' \
+            -o 'TikTok-48.4.2.apk'
+          ls -lh 'TikTok-48.4.2.apk'
+          python3 - <<'PY'
+          import zipfile, hashlib
+          p='TikTok-48.4.2.apk'
+          with zipfile.ZipFile(p) as z:
+              names=z.namelist()
+              assert 'AndroidManifest.xml' in names, 'not a valid APK'
+              assert any(n.startswith('META-INF/') and n.endswith(('.RSA','.EC','.DSA')) for n in names), 'missing signature'
+          h=hashlib.sha256(open(p,'rb').read()).hexdigest()
+          print('SHA256='+h)
+          PY
+      - name: Create GitHub Release with APK asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG='tiktok-v48.4.2'
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" 'TikTok-48.4.2.apk#TikTok-48.4.2-android.apk' \
+              --title 'TikTok Android 48.4.2 APK' \
+              --notes 'TikTok Android APK for direct download on Huawei and other Android phones. Package: com.zhiliaoapp.musically.'
+          gh release view "$TAG" >/dev/null 2>&1 && gh release upload "$TAG" 'TikTok-48.4.2.apk#TikTok-48.4.2-android.apk' --clobber || true
