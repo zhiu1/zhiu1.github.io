@@ -1,0 +1,27 @@
+name: sync-xq-check
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-xq-check.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download updated pages
+        run: |
+          curl -fsSL 'https://aka.doubaocdn.com/s/dMUtUdEjU2' -o check.html
+          curl -fsSL 'https://aka.doubaocdn.com/s/5qtqY0g0yU' -o app.html
+      - name: Commit and push
+        run: |
+          git config user.name 'xq-sync-bot'
+          git config user.email 'xq-sync-bot@users.noreply.github.com'
+          git add check.html app.html
+          git diff --cached --quiet || git commit -m 'Update check.html: admin-only device and location reporting'
+          git push
