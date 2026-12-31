@@ -9,529 +9,413 @@
 <title>xQ · 多国网络接入</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<style>
-  :root{--gold:#ffd76a;--gold-deep:#ffb83e;--green:#4df0b8;--ink:#0b0e09;--danger:#ff9a75}
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;min-height:100%}
-  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:#07100b;overflow-x:hidden;min-height:100dvh}
-  .bg{position:fixed;inset:0;z-index:-2;background-image:url('https://aka.doubaocdn.com/s/EpUI2iJqzi');background-size:cover;background-position:center center;background-repeat:no-repeat;filter:saturate(1.04) brightness(.94)}
-  .shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(0,0,0,.3),transparent 70%),linear-gradient(180deg,rgba(5,8,5,.82) 0%,rgba(5,8,5,.46) 24%,rgba(5,8,5,.10) 44%,rgba(5,8,5,.05) 60%,rgba(5,8,5,.34) 100%)}
-  .wrap{width:100%;max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 34px}
-  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
-  .brand{display:flex;align-items:center;gap:10px;min-width:0}
-  .logo{display:flex;align-items:baseline;gap:1px;font-size:33px;line-height:1;font-weight:900;letter-spacing:-1.5px;font-style:italic;background:linear-gradient(180deg,#fff4c7 0%,#ffd76a 42%,#f5a623 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(255,183,62,.25))}
-  .logo .q{font-size:28px}
-  .brand-txt{display:flex;flex-direction:column;gap:2px;padding-left:2px}
-  .brand-txt b{font-size:10px;letter-spacing:2.4px;color:#ffdf8a;font-weight:700}
-  .brand-txt span{font-size:10px;color:rgba(255,255,255,.66);letter-spacing:.6px}
-  .net-badge{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(8,12,8,.6);border:1px solid rgba(255,215,106,.28);color:#ffe6a3;font-size:10px;font-weight:700;letter-spacing:1.1px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:none}
-  .net-badge i{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px rgba(255,215,106,.8);display:block}
-  .net-badge.ok{color:#b8ffe7;border-color:rgba(77,240,184,.35)}
-  .net-badge.ok i{background:var(--green);box-shadow:0 0 10px var(--green)}
-  .net-badge.fail{color:#ffd0c0;border-color:rgba(255,130,100,.35)}
-  .net-badge.fail i{background:#ff8a6b;box-shadow:0 0 10px #ff8a6b}
-  .userbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:14px;background:rgba(6,9,6,.55);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px}
-  .userbar[hidden]{display:none}
-  .userbar .u-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.86)}
-  .userbar .u-info b{color:#ffe6a3}
-  .linkbtn{border:0;background:none;color:#ffd76a;font:inherit;padding:2px 0;margin:0;width:auto;box-shadow:none;cursor:pointer;font-size:11px;font-weight:700;flex:none}
-  .linkbtn:active{transform:none;opacity:.7}
-  .announce{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.2);font-size:11px;line-height:1.5;color:#ffe6a3}
-  .announce[hidden]{display:none}
-  .card{position:relative;border-radius:26px;padding:20px 16px 17px;background:linear-gradient(160deg,rgba(22,24,16,.84),rgba(8,11,8,.78));border:1px solid rgba(255,215,106,.28);box-shadow:0 24px 60px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 30px rgba(255,190,70,.04);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow:hidden}
-  .card::before{content:"";position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,224,145,.85),transparent)}
-  .ring{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;transition:.35s;background:radial-gradient(circle,rgba(77,240,184,.2),rgba(77,240,184,.03) 68%);border:1px solid rgba(77,240,184,.45);box-shadow:0 0 28px rgba(77,240,184,.18),inset 0 0 18px rgba(77,240,184,.12)}
-  .ring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(77,240,184,.2);animation:pulse 2.4s ease-out infinite}
-  .ring.loading{background:radial-gradient(circle,rgba(255,215,106,.18),transparent 68%);border-color:rgba(255,215,106,.45);box-shadow:0 0 28px rgba(255,215,106,.14)}
-  .ring.loading::after{border-color:rgba(255,215,106,.22)}
-  .ring.fail{background:radial-gradient(circle,rgba(255,140,100,.18),transparent 68%);border-color:rgba(255,140,100,.45);box-shadow:none}
-  .ring.fail::after{border-color:rgba(255,140,100,.2)}
-  .spinner{width:29px;height:29px;border:3px solid rgba(255,255,255,.16);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}
-  .icon{font-size:36px;line-height:1;display:none;color:#061b12;font-weight:900}
-  .ring.ok .check{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#8dffdb,#45e6b0);box-shadow:0 0 24px rgba(77,240,184,.45);font-size:28px}
-  .ring.fail .warn{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#ffd0b8,#ff9a75);color:#3a1608;font-size:27px}
-  .ring.ok .spinner,.ring.fail .spinner{display:none}
-  h1{font-size:23px;line-height:1.16;margin:0 0 5px;font-weight:800;letter-spacing:.3px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.45)}
-  .sub{font-size:12px;color:rgba(255,255,255,.72);margin:0 0 12px;line-height:1.5;text-align:center;padding:0 2px}
-  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-  .tile{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:9px 10px;min-width:0}
-  .tile .label{font-size:9.5px;color:rgba(255,224,156,.62);letter-spacing:1px;margin-bottom:4px}
-  .tile .value{font-size:13.5px;font-weight:700;line-height:1.35;word-break:break-all;display:flex;align-items:center;gap:6px}
-  .tile .value.ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600}
-  .flag{font-size:17px;line-height:1;flex:none}
-  .meta{font-size:10px;color:rgba(255,255,255,.48);text-align:center;min-height:14px;margin-top:2px}
-  .section-label{font-size:10px;font-weight:700;letter-spacing:1.4px;color:rgba(255,224,156,.68);margin:13px 2px 8px;display:flex;align-items:center;justify-content:space-between}
-  .section-label small{font-weight:500;letter-spacing:0;color:rgba(255,255,255,.42);font-size:9.5px}
-  .country-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .country{width:100%;margin:0;padding:8px 2px 7px;border-radius:13px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#fff;font:inherit;font-size:9.5px;line-height:1.25;font-weight:600;letter-spacing:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
-  .country .cf{font-size:18px;line-height:1}
-  .country.on{background:linear-gradient(160deg,rgba(255,215,106,.22),rgba(255,180,50,.1));border-color:rgba(255,215,106,.65);color:#fff1c3;box-shadow:0 0 16px rgba(255,190,70,.16)}
-  .country:active{transform:scale(.97)}
-  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:11px;border-radius:16px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.17);transition:background .25s,border-color .25s}
-  .switch-row.on{background:rgba(77,240,184,.08);border-color:rgba(77,240,184,.22)}
-  .switch-copy{min-width:0}
-  .switch-title{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;color:#fff}
-  .switch-title::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px rgba(255,215,106,.8);flex:none}
-  .switch-row.on .switch-title::before{background:var(--green);box-shadow:0 0 8px var(--green)}
-  .switch-sub{font-size:10px;color:rgba(255,255,255,.56);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .switch-btn{position:relative;display:block;flex:none;width:54px;height:31px;margin:0;padding:0;border:0;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .25s,box-shadow .25s,opacity .15s}
-  .switch-btn .knob{position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.38);transition:transform .25s}
-  .switch-btn.on{background:linear-gradient(135deg,#76f7d6,#35d9a3);box-shadow:0 0 16px rgba(77,240,184,.35),inset 0 0 0 1px rgba(255,255,255,.2)}
-  .switch-btn.on .knob{transform:translateX(23px)}
-  .switch-btn:disabled{opacity:.65;cursor:default}
-  button{width:100%;margin-top:10px;padding:11px 12px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.3px;color:#2a1800;background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 48%,#f6ad32 100%);box-shadow:0 9px 22px rgba(255,180,50,.24),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:7px}
-  button:active{transform:scale(.985)}
-  button:disabled{opacity:.55;cursor:default}
-  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-  .btn-row button{margin-top:0}
-  .btn-soft{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.25);box-shadow:none}
-  .btn-soft:active{transform:scale(.98)}
-  .btn-danger{background:rgba(255,120,90,.14);color:#ffd0c0;border:1px solid rgba(255,130,100,.3);box-shadow:none}
-  .hint{width:fit-content;max-width:100%;margin:11px auto 0;padding:8px 13px;text-align:center;font-size:10.5px;line-height:1.55;color:rgba(255,255,255,.82);background:rgba(6,9,6,.5);border:1px solid rgba(255,255,255,.09);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:0 1px 4px rgba(0,0,0,.7)}
-  .install-link{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 16px;border-radius:999px;text-decoration:none;color:#2e1c02;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 52%,#f6ad32 100%);box-shadow:0 8px 22px rgba(255,180,50,.25),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer}
-  .install-link.secondary{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.22);box-shadow:none}
-  .install-link:active{transform:scale(.98)}
-  .modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
-  .modal[hidden]{display:none}
-  .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
-  .modal-card{position:relative;width:100%;max-width:390px;max-height:86dvh;overflow:auto;border-radius:22px;background:#0e130d;border:1px solid rgba(255,215,106,.28);box-shadow:0 24px 70px rgba(0,0,0,.65);padding:18px 16px 16px}
-  .modal-title{font-size:16px;font-weight:800;color:#ffe6a3;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
-  .modal-close{width:30px;height:30px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,106,.22);color:#ffe6a3;font-size:13px;box-shadow:none}
-  .field{margin:0 0 9px}
-  .field label{display:block;font-size:10.5px;color:rgba(255,255,255,.55);margin:0 0 5px}
-  .field input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;outline:none}
-  .field input:focus{border-color:rgba(255,215,106,.6)}
-  .form-msg{font-size:11px;line-height:1.5;min-height:17px;margin:7px 2px 0;color:#ffb8a0}
-  .form-msg.ok{color:#9df7d8}
-  .gate{position:fixed;inset:0;z-index:70;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 16px 28px;background:rgba(4,7,4,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-  .gate[hidden]{display:none}
-  .gate-wrap{width:100%;max-width:390px;margin:0 auto}
-  .gate-logo{display:flex;justify-content:center;margin:8px 0 12px}
-  .gate-logo .logo{font-size:44px}.gate-logo .logo .q{font-size:38px}
-  .gate-card{background:linear-gradient(160deg,rgba(22,24,16,.94),rgba(8,11,8,.92));border:1px solid rgba(255,215,106,.28);border-radius:24px;padding:19px 17px 17px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
-  .gate-title{font-size:21px;font-weight:800;text-align:center;margin:0 0 5px}
-  .gate-sub{font-size:11.5px;color:rgba(255,255,255,.62);text-align:center;line-height:1.55;margin:0 0 14px}
-  .tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:12px}
-  .tab{width:50%;margin:0;padding:9px 8px;border-radius:11px;background:transparent;color:rgba(255,255,255,.62);font-size:12.5px;font-weight:700;box-shadow:none;border:0}
-  .tab.on{background:rgba(255,215,106,.16);color:#ffe6a3;box-shadow:none}
-  .purchase-box{margin-top:14px;padding:12px 13px;border-radius:15px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.18)}
-  .purchase-box h3{font-size:12px;margin:0 0 7px;color:#ffe6a3;letter-spacing:.3px}
-  .purchase-box p{font-size:11px;line-height:1.65;color:rgba(255,255,255,.76);margin:0 0 6px}
-  .qq-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.26);border:1px dashed rgba(255,215,106,.28)}
-  .qq-line b{font-size:15px;color:#ffe6a3;letter-spacing:.3px;word-break:break-all}
-  .qq-line button{width:auto;margin:0;padding:7px 12px;font-size:11px;border-radius:10px;flex:none}
-  .status-box{padding:10px 11px;border-radius:13px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);margin-bottom:10px;font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.8)}
-  .status-box b{color:#ffe6a3}
-  .status-box.warn{border-color:rgba(255,150,110,.35);background:rgba(255,120,90,.08);color:#ffd0c0}
-  .status-box.ok{border-color:rgba(77,240,184,.25);background:rgba(77,240,184,.07);color:#b8ffe7}
-  .sheet-frame{width:100%;height:100%;display:block}
-  .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:120;padding:10px 16px;border-radius:999px;background:rgba(15,19,13,.94);border:1px solid rgba(255,215,106,.3);color:#ffe6a3;font-size:12px;line-height:1.4;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-  @keyframes spin{to{transform:rotate(360deg)}}
-  @keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.24);opacity:0}}
-  @media (max-width:360px){.country-grid{grid-template-columns:repeat(4,1fr)}.gate-title{font-size:19px}}
-  @media (min-width:700px){.gate{display:flex;align-items:center}.gate-wrap{margin-top:0}}
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+<style>:root{--gold:#ffd76a;--gold-deep:#ffb83e;--green:#4df0b8;--ink:#0b0e09;--danger:#ff9a75}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;min-height:100%}body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:#07100b;overflow-x:hidden;min-height:100dvh}.bg{position:fixed;inset:0;z-index:-2;background-image:url('https://aka.doubaocdn.com/s/EpUI2iJqzi');background-size:cover;background-position:center center;background-repeat:no-repeat;filter:saturate(1.04) brightness(.94)}.shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(0,0,0,.3),transparent 70%),linear-gradient(180deg,rgba(5,8,5,.82) 0%,rgba(5,8,5,.46) 24%,rgba(5,8,5,.10) 44%,rgba(5,8,5,.05) 60%,rgba(5,8,5,.34) 100%)}.wrap{width:100%;max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 34px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}.brand{display:flex;align-items:center;gap:10px;min-width:0}.logo{display:flex;align-items:baseline;gap:1px;font-size:33px;line-height:1;font-weight:900;letter-spacing:-1.5px;font-style:italic;background:linear-gradient(180deg,#fff4c7 0%,#ffd76a 42%,#f5a623 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 8px rgba(0,0,0,.65)) drop-shadow(0 0 14px rgba(255,183,62,.25))}.logo .q{font-size:28px}.brand-txt{display:flex;flex-direction:column;gap:2px;padding-left:2px}.brand-txt b{font-size:10px;letter-spacing:2.4px;color:#ffdf8a;font-weight:700}.brand-txt span{font-size:10px;color:rgba(255,255,255,.66);letter-spacing:.6px}.net-badge{display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:rgba(8,12,8,.6);border:1px solid rgba(255,215,106,.28);color:#ffe6a3;font-size:10px;font-weight:700;letter-spacing:1.1px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:none}.net-badge i{width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px rgba(255,215,106,.8);display:block}.net-badge.ok{color:#b8ffe7;border-color:rgba(77,240,184,.35)}.net-badge.ok i{background:var(--green);box-shadow:0 0 10px var(--green)}.net-badge.fail{color:#ffd0c0;border-color:rgba(255,130,100,.35)}.net-badge.fail i{background:#ff8a6b;box-shadow:0 0 10px #ff8a6b}.userbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:9px 11px;border-radius:14px;background:rgba(6,9,6,.55);border:1px solid rgba(255,255,255,.09);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:11px}.userbar[hidden]{display:none}.userbar .u-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:rgba(255,255,255,.86)}.userbar .u-info b{color:#ffe6a3}.linkbtn{border:0;background:none;color:#ffd76a;font:inherit;padding:2px 0;margin:0;width:auto;box-shadow:none;cursor:pointer;font-size:11px;font-weight:700;flex:none}.linkbtn:active{transform:none;opacity:.7}.announce{margin:0 0 10px;padding:9px 12px;border-radius:14px;background:rgba(255,215,106,.08);border:1px solid rgba(255,215,106,.2);font-size:11px;line-height:1.5;color:#ffe6a3}.announce[hidden]{display:none}.card{position:relative;border-radius:26px;padding:20px 16px 17px;background:linear-gradient(160deg,rgba(22,24,16,.84),rgba(8,11,8,.78));border:1px solid rgba(255,215,106,.28);box-shadow:0 24px 60px rgba(0,0,0,.56),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 30px rgba(255,190,70,.04);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);overflow:hidden}.card::before{content:"";position:absolute;top:0;left:20%;right:20%;height:1px;background:linear-gradient(90deg,transparent,rgba(255,224,145,.85),transparent)}.ring{width:76px;height:76px;margin:0 auto 10px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;transition:.35s;background:radial-gradient(circle,rgba(77,240,184,.2),rgba(77,240,184,.03) 68%);border:1px solid rgba(77,240,184,.45);box-shadow:0 0 28px rgba(77,240,184,.18),inset 0 0 18px rgba(77,240,184,.12)}.ring::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1px solid rgba(77,240,184,.2);animation:pulse 2.4s ease-out infinite}.ring.loading{background:radial-gradient(circle,rgba(255,215,106,.18),transparent 68%);border-color:rgba(255,215,106,.45);box-shadow:0 0 28px rgba(255,215,106,.14)}.ring.loading::after{border-color:rgba(255,215,106,.22)}.ring.fail{background:radial-gradient(circle,rgba(255,140,100,.18),transparent 68%);border-color:rgba(255,140,100,.45);box-shadow:none}.ring.fail::after{border-color:rgba(255,140,100,.2)}.spinner{width:29px;height:29px;border:3px solid rgba(255,255,255,.16);border-top-color:var(--gold);border-radius:50%;animation:spin 1s linear infinite}.icon{font-size:36px;line-height:1;display:none;color:#061b12;font-weight:900}.ring.ok .check{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#8dffdb,#45e6b0);box-shadow:0 0 24px rgba(77,240,184,.45);font-size:28px}.ring.fail .warn{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:linear-gradient(145deg,#ffd0b8,#ff9a75);color:#3a1608;font-size:27px}.ring.ok .spinner,.ring.fail .spinner{display:none}h1{font-size:23px;line-height:1.16;margin:0 0 5px;font-weight:800;letter-spacing:.3px;text-align:center;text-shadow:0 2px 10px rgba(0,0,0,.45)}.sub{font-size:12px;color:rgba(255,255,255,.72);margin:0 0 12px;line-height:1.5;text-align:center;padding:0 2px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.tile{background:rgba(255,255,255,.065);border:1px solid rgba(255,255,255,.1);border-radius:15px;padding:9px 10px;min-width:0}.tile .label{font-size:9.5px;color:rgba(255,224,156,.62);letter-spacing:1px;margin-bottom:4px}.tile .value{font-size:13.5px;font-weight:700;line-height:1.35;word-break:break-all;display:flex;align-items:center;gap:6px}.tile .value.ip{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:600}.flag{font-size:17px;line-height:1;flex:none}.meta{font-size:10px;color:rgba(255,255,255,.48);text-align:center;min-height:14px;margin-top:2px}.section-label{font-size:10px;font-weight:700;letter-spacing:1.4px;color:rgba(255,224,156,.68);margin:13px 2px 8px;display:flex;align-items:center;justify-content:space-between}.section-label small{font-weight:500;letter-spacing:0;color:rgba(255,255,255,.42);font-size:9.5px}.country-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.country{width:100%;margin:0;padding:8px 2px 7px;border-radius:13px;border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.055);color:#fff;font:inherit;font-size:9.5px;line-height:1.25;font-weight:600;letter-spacing:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}.country .cf{font-size:18px;line-height:1}.country.on{background:linear-gradient(160deg,rgba(255,215,106,.22),rgba(255,180,50,.1));border-color:rgba(255,215,106,.65);color:#fff1c3;box-shadow:0 0 16px rgba(255,190,70,.16)}.country:active{transform:scale(.97)}.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;margin-top:11px;border-radius:16px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.17);transition:background .25s,border-color .25s}.switch-row.on{background:rgba(77,240,184,.08);border-color:rgba(77,240,184,.22)}.switch-copy{min-width:0}.switch-title{font-size:12.5px;font-weight:700;display:flex;align-items:center;gap:6px;color:#fff}.switch-title::before{content:"";width:6px;height:6px;border-radius:50%;background:#ffd76a;box-shadow:0 0 8px rgba(255,215,106,.8);flex:none}.switch-row.on .switch-title::before{background:var(--green);box-shadow:0 0 8px var(--green)}.switch-sub{font-size:10px;color:rgba(255,255,255,.56);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.switch-btn{position:relative;display:block;flex:none;width:54px;height:31px;margin:0;padding:0;border:0;border-radius:999px;cursor:pointer;background:rgba(255,255,255,.15);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .25s,box-shadow .25s,opacity .15s}.switch-btn .knob{position:absolute;left:3px;top:3px;width:25px;height:25px;border-radius:50%;background:#fff;box-shadow:0 2px 7px rgba(0,0,0,.38);transition:transform .25s}.switch-btn.on{background:linear-gradient(135deg,#76f7d6,#35d9a3);box-shadow:0 0 16px rgba(77,240,184,.35),inset 0 0 0 1px rgba(255,255,255,.2)}.switch-btn.on .knob{transform:translateX(23px)}.switch-btn:disabled{opacity:.65;cursor:default}button{width:100%;margin-top:10px;padding:11px 12px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.3px;color:#2a1800;background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 48%,#f6ad32 100%);box-shadow:0 9px 22px rgba(255,180,50,.24),inset 0 1px 0 rgba(255,255,255,.55);transition:transform .15s,opacity .15s;display:flex;align-items:center;justify-content:center;gap:7px}button:active{transform:scale(.985)}button:disabled{opacity:.55;cursor:default}.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn-row button{margin-top:0}.btn-soft{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.25);box-shadow:none}.btn-soft:active{transform:scale(.98)}.btn-danger{background:rgba(255,120,90,.14);color:#ffd0c0;border:1px solid rgba(255,130,100,.3);box-shadow:none}.ios-step{margin:9px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,215,106,.35);background:rgba(255,215,106,.08);font-size:11px;line-height:1.65;color:rgba(255,255,255,.84);text-align:left}.ios-step b{color:#ffe6a3}.ios-step a{color:#ffe6a3;font-weight:700;text-decoration:underline}#importBtn.next-step{background:linear-gradient(135deg,#a6ffe0 0%,#52e6b8 50%,#22c993 100%);color:#04150d;box-shadow:0 10px 26px rgba(60,230,170,.28),inset 0 1px 0 rgba(255,255,255,.5)}.hint{width:fit-content;max-width:100%;margin:11px auto 0;padding:8px 13px;text-align:center;font-size:10.5px;line-height:1.55;color:rgba(255,255,255,.82);background:rgba(6,9,6,.5);border:1px solid rgba(255,255,255,.09);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);text-shadow:0 1px 4px rgba(0,0,0,.7)}.install-link{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 16px;border-radius:999px;text-decoration:none;color:#2e1c02;font-size:12px;font-weight:800;background:linear-gradient(135deg,#ffe69d 0%,#ffd05a 52%,#f6ad32 100%);box-shadow:0 8px 22px rgba(255,180,50,.25),inset 0 1px 0 rgba(255,255,255,.55);cursor:pointer}.install-link.secondary{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.22);box-shadow:none}.install-link:active{transform:scale(.98)}.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}.modal[hidden]{display:none}.modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}.modal-card{position:relative;width:100%;max-width:390px;max-height:86dvh;overflow:auto;border-radius:22px;background:#0e130d;border:1px solid rgba(255,215,106,.28);box-shadow:0 24px 70px rgba(0,0,0,.65);padding:18px 16px 16px}.modal-title{font-size:16px;font-weight:800;color:#ffe6a3;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}.modal-close{width:30px;height:30px;margin:0;padding:0;border-radius:50%;background:rgba(255,255,255,.07);border:1px solid rgba(255,215,106,.22);color:#ffe6a3;font-size:13px;box-shadow:none}.field{margin:0 0 9px}.field label{display:block;font-size:10.5px;color:rgba(255,255,255,.55);margin:0 0 5px}.field input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;outline:none}.field input:focus{border-color:rgba(255,215,106,.6)}.form-msg{font-size:11px;line-height:1.5;min-height:17px;margin:7px 2px 0;color:#ffb8a0}.form-msg.ok{color:#9df7d8}.gate{position:fixed;inset:0;z-index:70;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 16px 28px;background:rgba(4,7,4,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}.gate[hidden]{display:none}.gate-wrap{width:100%;max-width:390px;margin:0 auto}.gate-logo{display:flex;justify-content:center;margin:8px 0 12px}.gate-logo .logo{font-size:44px}.gate-logo .logo .q{font-size:38px}.gate-card{background:linear-gradient(160deg,rgba(22,24,16,.94),rgba(8,11,8,.92));border:1px solid rgba(255,215,106,.28);border-radius:24px;padding:19px 17px 17px;box-shadow:0 24px 60px rgba(0,0,0,.6)}.gate-title{font-size:21px;font-weight:800;text-align:center;margin:0 0 5px}.gate-sub{font-size:11.5px;color:rgba(255,255,255,.62);text-align:center;line-height:1.55;margin:0 0 14px}.tabs{display:flex;gap:6px;padding:4px;border-radius:14px;background:rgba(255,255,255,.06);margin-bottom:12px}.tab{width:50%;margin:0;padding:9px 8px;border-radius:11px;background:transparent;color:rgba(255,255,255,.62);font-size:12.5px;font-weight:700;box-shadow:none;border:0}.tab.on{background:rgba(255,215,106,.16);color:#ffe6a3;box-shadow:none}.purchase-box{margin-top:14px;padding:12px 13px;border-radius:15px;background:rgba(255,215,106,.07);border:1px solid rgba(255,215,106,.18)}.purchase-box h3{font-size:12px;margin:0 0 7px;color:#ffe6a3;letter-spacing:.3px}.purchase-box p{font-size:11px;line-height:1.65;color:rgba(255,255,255,.76);margin:0 0 6px}.qq-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;padding:9px 10px;border-radius:12px;background:rgba(0,0,0,.26);border:1px dashed rgba(255,215,106,.28)}.qq-line b{font-size:15px;color:#ffe6a3;letter-spacing:.3px;word-break:break-all}.qq-line button{width:auto;margin:0;padding:7px 12px;font-size:11px;border-radius:10px;flex:none}.status-box{padding:10px 11px;border-radius:13px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.09);margin-bottom:10px;font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.8)}.status-box b{color:#ffe6a3}.status-box.warn{border-color:rgba(255,150,110,.35);background:rgba(255,120,90,.08);color:#ffd0c0}.status-box.ok{border-color:rgba(77,240,184,.25);background:rgba(77,240,184,.07);color:#b8ffe7}.sheet-frame{width:100%;height:100%;display:block}.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:120;padding:10px 16px;border-radius:999px;background:rgba(15,19,13,.94);border:1px solid rgba(255,215,106,.3);color:#ffe6a3;font-size:12px;line-height:1.4;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.45)}.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.24);opacity:0}}@media (max-width:360px){.country-grid{grid-template-columns:repeat(4,1fr)}.gate-title{font-size:19px}}@media (min-width:700px){.gate{display:flex;align-items:center}.gate-wrap{margin-top:0}}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
 <div class="shade" aria-hidden="true"></div>
-
 <div class="wrap" id="app" hidden>
-  <div class="topbar">
-    <div class="brand"><div class="logo">x<span class="q">Q</span></div><div class="brand-txt"><b>xQ NETWORK</b><span>10 国配置 · 一键接入</span></div></div>
-    <div class="net-badge" id="badge"><i></i><span id="badgeText">CHECKING</span></div>
-  </div>
-  <div class="userbar" id="userbar"><div class="u-info" id="userInfo">—</div><button class="linkbtn" id="logoutBtn" type="button">退出登录</button></div>
-  <div class="announce" id="announce" hidden></div>
-  <div class="card">
-    <div class="ring loading" id="ring"><div class="spinner"></div><div class="icon check">✓</div><div class="icon warn">!</div></div>
-    <h1 id="title">正在检测网络…</h1>
-    <p class="sub" id="subtitle">确认当前出口是不是所选国家</p>
-    <div class="stats">
-      <div class="tile"><div class="label">当前地区</div><div class="value"><span id="country">检测中</span><span class="flag" id="flag">🌐</span></div></div>
-      <div class="tile"><div class="label">当前 IP</div><div class="value ip" id="ip">正在获取</div></div>
-    </div>
-    <div class="meta" id="meta"></div>
-    <div class="section-label"><span>选择目标国家</span><small id="targetLabel">当前目标：美国 US</small></div>
-    <div class="country-grid" id="countryGrid"></div>
-    <div class="switch-row" id="switchRow">
-      <div class="switch-copy"><div class="switch-title" id="switchTitle">网络开关</div><div class="switch-sub" id="switchText">检测中…</div></div>
-      <button class="switch-btn" id="vpnToggle" type="button" role="switch" aria-checked="false" aria-label="网络开关"><span class="knob"></span></button>
-    </div>
-    <button id="importBtn" type="button">⚡ 一键导入所选国家配置</button>
-    <div class="btn-row" style="margin-top:8px">
-      <button id="retry" class="btn-soft" type="button">↻ 重新检测</button>
-      <button id="copyBtn" class="btn-soft" type="button">复制订阅地址</button>
-    </div>
-  </div>
-  <div class="hint" id="platformHint">连接成功后回到这里检测当前出口，显示目标国家即成功。</div>
-  <a class="install-link" href="install.html" id="installOpen">📲 安装客户端 / 查看教程</a>
-  <a class="install-link secondary" href="#" id="addDesktop">📌 添加到桌面（手机 / 电脑）</a>
+<div class="topbar">
+<div class="brand"><div class="logo">x<span class="q">Q</span></div><div class="brand-txt"><b>xQ NETWORK</b><span>10 国配置 · 一键接入</span></div></div>
+<div class="net-badge" id="badge"><i></i><span id="badgeText">CHECKING</span></div>
 </div>
-
+<div class="userbar" id="userbar"><div class="u-info" id="userInfo">—</div><button class="linkbtn" id="logoutBtn" type="button">退出登录</button></div>
+<div class="announce" id="announce" hidden></div>
+<div class="card">
+<div class="ring loading" id="ring"><div class="spinner"></div><div class="icon check">✓</div><div class="icon warn">!</div></div>
+<h1 id="title">正在检测网络…</h1>
+<p class="sub" id="subtitle">确认当前出口是不是所选国家</p>
+<div class="stats">
+<div class="tile"><div class="label">当前地区</div><div class="value"><span id="country">检测中</span><span class="flag" id="flag">🌐</span></div></div>
+<div class="tile"><div class="label">当前 IP</div><div class="value ip" id="ip">正在获取</div></div>
+</div>
+<div class="meta" id="meta"></div>
+<div class="section-label"><span>选择目标国家</span><small id="targetLabel">当前目标：美国 US</small></div>
+<div class="country-grid" id="countryGrid"></div>
+<div class="switch-row" id="switchRow">
+<div class="switch-copy"><div class="switch-title" id="switchTitle">网络开关</div><div class="switch-sub" id="switchText">检测中…</div></div>
+<button class="switch-btn" id="vpnToggle" type="button" role="switch" aria-checked="false" aria-label="网络开关"><span class="knob"></span></button>
+</div>
+<button id="importBtn" type="button">⚡ 一键导入所选国家配置</button>
+<div class="ios-step" id="iosStep" hidden></div>
+<div class="btn-row" style="margin-top:8px">
+<button id="retry" class="btn-soft" type="button">↻ 重新检测</button>
+<button id="copyBtn" class="btn-soft" type="button">复制订阅地址</button>
+</div>
+</div>
+<div class="hint" id="platformHint">连接成功后回到这里检测当前出口，显示目标国家即成功。</div>
+<a class="install-link" href="install.html" id="installOpen">📲 安装客户端 / 查看教程</a>
+<a class="install-link secondary" href="#" id="addDesktop">📌 添加到桌面（手机 / 电脑）</a>
+</div>
 <div class="gate" id="gate" hidden>
-  <div class="gate-wrap">
-    <div class="gate-logo"><div class="logo">x<span class="q">Q</span></div></div>
-    <div class="gate-card">
-      <div id="loginPanel">
-        <h1 class="gate-title">登录 xQ</h1>
-        <p class="gate-sub">登录后使用卡密激活会员，10 个国家配置一键导入</p>
-        <div class="tabs"><button class="tab on" id="tabLogin" type="button">登录</button><button class="tab" id="tabRegister" type="button">注册账号</button></div>
-        <div class="field"><label>账号（3-20 位字母/数字/下划线）</label><input id="authUser" autocomplete="username" placeholder="请输入账号" maxlength="20"></div>
-        <div class="field"><label>密码（6-64 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"></div>
-        <button id="authSubmit" type="button">登录</button>
-        <div class="form-msg" id="authMsg"></div>
-      </div>
-      <div id="activatePanel" hidden>
-        <h1 class="gate-title" id="actTitle">激活卡密</h1>
-        <p class="gate-sub" id="actSub">一张卡密只能绑定一个账号，首次激活才开始计时</p>
-        <div class="status-box" id="actStatus">请先激活卡密</div>
-        <div class="field" id="codeField"><label>输入卡密</label><input id="codeInput" placeholder="XQ-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
-        <button id="activateBtn" type="button">立即激活</button>
-        <div class="form-msg" id="actMsg"></div>
-        <div class="purchase-box">
-          <h3>购买卡密（人工发卡）</h3>
-          <p>添加管理员 QQ 购买：小时卡 / 天卡 / 周卡 / 月卡 / 季卡 / 年卡 / 永久卡。</p>
-          <div class="qq-line"><b id="adminQQ">未设置</b><button class="btn-soft" id="copyQQ" type="button">复制 QQ</button></div>
-          <p>告诉管理员你要的套餐，付款后管理员会发你卡密；把卡密填到上面激活即可。</p>
-        </div>
-        <div class="btn-row" style="margin-top:10px">
-          <button class="btn-soft" id="refreshMe" type="button">刷新状态</button>
-          <button class="btn-danger" id="actLogout" type="button">退出登录</button>
-        </div>
-      </div>
-    </div>
-    <div class="hint">卡密激活后可在有效期内切换 10 个国家配置<br>账号 / 设备 / 同时在线数量由管理员统一管理</div>
-  </div>
+<div class="gate-wrap">
+<div class="gate-logo"><div class="logo">x<span class="q">Q</span></div></div>
+<div class="gate-card">
+<div id="loginPanel">
+<h1 class="gate-title">登录 xQ</h1>
+<p class="gate-sub">新用户注册即送 7 天免费体验，登录后 10 个国家配置一键导入</p>
+<div class="tabs"><button class="tab on" id="tabLogin" type="button">登录</button><button class="tab" id="tabRegister" type="button">注册账号</button></div>
+<div class="field"><label>账号（3-20 位字母/数字/下划线）</label><input id="authUser" autocomplete="username" placeholder="请输入账号" maxlength="20"></div>
+<div class="field"><label>密码（6-64 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"></div>
+<button id="authSubmit" type="button">登录</button>
+<div class="form-msg" id="authMsg"></div>
 </div>
-
+<div id="activatePanel" hidden>
+<h1 class="gate-title" id="actTitle">激活卡密</h1>
+<p class="gate-sub" id="actSub">一张卡密只能绑定一个账号，首次激活才开始计时</p>
+<div class="status-box" id="actStatus">请先激活卡密</div>
+<div class="field" id="codeField"><label>输入卡密</label><input id="codeInput" placeholder="XQ-XXXX-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false"></div>
+<button id="activateBtn" type="button">立即激活</button>
+<div class="form-msg" id="actMsg"></div>
+<div class="purchase-box">
+<h3>购买卡密（人工发卡）</h3>
+<p>添加管理员 QQ 购买：小时卡 / 天卡 / 周卡 / 月卡 / 季卡 / 年卡 / 永久卡。</p>
+<div class="qq-line"><b id="adminQQ">未设置</b><button class="btn-soft" id="copyQQ" type="button">复制 QQ</button></div>
+<p>告诉管理员你要的套餐，付款后管理员会发你卡密；把卡密填到上面激活即可。</p>
+</div>
+<div class="btn-row" style="margin-top:10px">
+<button class="btn-soft" id="refreshMe" type="button">刷新状态</button>
+<button class="btn-danger" id="actLogout" type="button">退出登录</button>
+</div>
+</div>
+</div>
+<div class="hint">卡密激活后可在有效期内切换 10 个国家配置<br>账号 / 设备 / 同时在线数量由管理员统一管理</div>
+</div>
+</div>
 <div class="modal" id="installModal" hidden>
-  <div class="modal-backdrop" id="installBackdrop"></div>
-  <div class="modal-card" style="padding:0;overflow:hidden;height:min(88dvh,780px);display:flex;flex-direction:column;border-radius:24px">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c"><div class="modal-title" style="margin:0;font-size:14px">安装客户端 <span style="font-weight:400;color:rgba(255,255,255,.45);font-size:10px;margin-left:6px">iPhone 小火箭 · 安卓/电脑 FlClash</span></div><button class="modal-close" id="installClose" type="button">✕</button></div>
-    <iframe class="sheet-frame" id="installFrame" title="安装客户端" src="about:blank"></iframe>
-  </div>
+<div class="modal-backdrop" id="installBackdrop"></div>
+<div class="modal-card" style="padding:0;overflow:hidden;height:min(88dvh,780px);display:flex;flex-direction:column;border-radius:24px">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c"><div class="modal-title" style="margin:0;font-size:14px">安装客户端 <span style="font-weight:400;color:rgba(255,255,255,.45);font-size:10px;margin-left:6px">iPhone 小火箭 · 安卓/电脑 FlClash</span></div><button class="modal-close" id="installClose" type="button">✕</button></div>
+<iframe class="sheet-frame" id="installFrame" title="安装客户端" src="about:blank"></iframe>
 </div>
-
+</div>
 <div class="modal" id="tipModal" hidden>
-  <div class="modal-backdrop" id="tipBackdrop"></div>
-  <div class="modal-card"><div class="modal-title"><span id="tipTitle">提示</span><button class="modal-close" id="tipClose" type="button">✕</button></div><div id="tipBody" style="font-size:12px;line-height:1.7;color:rgba(255,255,255,.82)"></div></div>
+<div class="modal-backdrop" id="tipBackdrop"></div>
+<div class="modal-card"><div class="modal-title"><span id="tipTitle">提示</span><button class="modal-close" id="tipClose" type="button">✕</button></div><div id="tipBody" style="font-size:12px;line-height:1.7;color:rgba(255,255,255,.82)"></div></div>
 </div>
-
 <div class="toast" id="toast"></div>
-
 <script>
 (function(){
-  'use strict';
-  var API='https://xq-api.zzz777zzz.top';
-  var COUNTRIES=[
-    {code:'us',name:'美国',flag:'🇺🇸'},{code:'fr',name:'法国',flag:'🇫🇷'},{code:'de',name:'德国',flag:'🇩🇪'},{code:'nl',name:'荷兰',flag:'🇳🇱'},{code:'jp',name:'日本',flag:'🇯🇵'},
-    {code:'sg',name:'新加坡',flag:'🇸🇬'},{code:'th',name:'泰国',flag:'🇹🇭'},{code:'in',name:'印度',flag:'🇮🇳'},{code:'kr',name:'韩国',flag:'🇰🇷'},{code:'ca',name:'加拿大',flag:'🇨🇦'}
-  ];
-  var PLAN_NAMES={hour:'小时卡',day:'天卡',week:'周卡',month:'月卡',quarter:'季卡',year:'年卡',permanent:'永久卡',count:'次数卡'};
-  var ua=navigator.userAgent||'';
-  var isIOS=/iPhone|iPad|iPod/i.test(ua);
-  var isAndroid=/Android/i.test(ua);
-  var isDesktop=!isIOS&&!isAndroid;
-
-  var token=localStorage.getItem('xq_token')||'';
-  var deviceId=localStorage.getItem('xq_device')||'';
-  if(!deviceId){deviceId='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('xq_device',deviceId);}
-  var selected=localStorage.getItem('xq_country')||'us';
-  if(!COUNTRIES.some(function(c){return c.code===selected;}))selected='us';
-
-  var me=null,settings={},authMode='login',checking=false,switching=false,vpnOn=false,lastCheck=0,hbTimer=null,deferredPrompt=null;
-
-  function $(id){return document.getElementById(id);}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function flagOf(code){if(!code||code.length!==2)return '🌐';var c=code.toUpperCase();return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1));}
-  function countryOf(code){return COUNTRIES.filter(function(c){return c.code===code;})[0]||{code:code,name:code.toUpperCase(),flag:flagOf(code)};}
-  function fmtTime(ts){if(!ts)return '—';var d=new Date(ts);function p(n){return n<10?'0'+n:''+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
-  function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show');},ms||2600);}
-
-  function api(path,opts){
-    opts=opts||{};
-    var headers={'Content-Type':'application/json'};
-    if(token)headers.Authorization='Bearer '+token;
-    if(opts.headers)Object.keys(opts.headers).forEach(function(k){headers[k]=opts.headers[k];});
-    return fetch(API+path,{method:opts.method||'GET',headers:headers,body:opts.body?JSON.stringify(opts.body):undefined,cache:'no-store'}).then(function(r){
-      return r.json().catch(function(){return {ok:false,message:'服务暂不可用，请稍后重试'};}).then(function(d){
-        if(!r.ok||!d.ok){
-          var err=new Error(d.message||'请求失败');err.data=d;err.status=r.status;
-          if(r.status===401&&token&&path!=='/api/login'&&path!=='/api/register'){clearLocal();showGate('login');}
-          throw err;
-        }
-        return d;
-      });
-    });
-  }
-
-  function clearLocal(){token='';localStorage.removeItem('xq_token');me=null;stopHeartbeat();}
-  function showGate(view){
-    $('gate').hidden=false;$('app').hidden=true;$('userbar').hidden=true;
-    $('loginPanel').hidden=view!=='login';$('activatePanel').hidden=view!=='activate';
-    if(view==='login'){setTimeout(function(){var f=$('authUser');if(f&&!f.value)f.focus();},80);}
-  }
-  function hideGate(){$('gate').hidden=true;$('app').hidden=false;$('userbar').hidden=false;}
-
-  function setAuthMode(mode){
-    authMode=mode;
-    $('tabLogin').classList.toggle('on',mode==='login');
-    $('tabRegister').classList.toggle('on',mode==='register');
-    $('authSubmit').textContent=mode==='login'?'登录':'注册并登录';
-    $('authPass').setAttribute('autocomplete',mode==='login'?'current-password':'new-password');
-    $('authMsg').textContent='';$('authMsg').className='form-msg';
-  }
-
-  function doAuth(){
-    var username=$('authUser').value.trim(),password=$('authPass').value;
-    $('authMsg').className='form-msg';$('authMsg').textContent='';
-    if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){$('authMsg').textContent='账号需为 3-20 位字母、数字或下划线';return;}
-    if(password.length<6){$('authMsg').textContent='密码至少 6 位';return;}
-    $('authSubmit').disabled=true;
-    var p=authMode==='register'?api('/api/register',{method:'POST',body:{username:username,password:password}}):Promise.resolve();
-    p.then(function(){
-      return api('/api/login',{method:'POST',body:{username:username,password:password,device_id:deviceId}});
-    }).then(function(d){
-      token=d.token;localStorage.setItem('xq_token',token);me=d.user;settings=d.settings||{};
-      $('authPass').value='';loadMe();
-    }).catch(function(e){
-      $('authMsg').textContent=e.message||'操作失败';$('authMsg').className='form-msg';
-    }).then(function(){$('authSubmit').disabled=false;});
-  }
-
-  function loadMe(){
-    if(!token){showGate('login');return Promise.resolve();}
-    return api('/api/me').then(function(d){
-      me=d.user;settings=d.settings||{};applyUser();
-    }).catch(function(e){
-      if(token&&!me){showGate('login');$('authMsg').textContent=e.message||'登录已失效，请重新登录';}
-    });
-  }
-
-  function applyUser(){
-    if(!me){showGate('login');return;}
-    renderUser();
-    if(me.status==='banned'||me.status==='frozen'||me.state==='banned'||me.state==='frozen'){
-      showGate('activate');renderActivate();return;
-    }
-    if(!me.active){showGate('activate');renderActivate();return;}
-    hideGate();renderUser();renderAnnounce();renderGrid();renderPlatformHint();
-    startHeartbeat();if(!checking&&Date.now()-lastCheck>1200)check();
-  }
-
-  function renderUser(){
-    if(!me)return;
-    var plan=PLAN_NAMES[me.plan]||me.plan||'未开通';
-    var exp=me.is_permanent?'永久有效':(me.expires_at?'到期 '+fmtTime(me.expires_at):'未激活');
-    $('userInfo').innerHTML='<b>'+esc(me.username)+'</b> · '+esc(plan)+' · '+esc(exp);
-  }
-  function renderAnnounce(){
-    var a=settings.announcement||'';
-    $('announce').hidden=!a;$('announce').textContent=a;
-  }
-  function renderActivate(){
-    if(!me)return;
-    var qq=settings.admin_qq||'';
-    $('adminQQ').textContent=qq||'后台未设置 QQ';
-    $('copyQQ').disabled=!qq;
-    var title=$('actTitle'),sub=$('actSub'),status=$('actStatus'),codeField=$('codeField'),btn=$('activateBtn'),msg=$('actMsg');
-    title.textContent='激活卡密';codeField.style.display='';btn.style.display='';sub.textContent='一张卡密只能绑定一个账号，首次激活才开始计时';
-    msg.textContent='';msg.className='form-msg';
-    if(me.status==='banned'){
-      title.textContent='账号已封禁';sub.textContent='请联系管理员处理';status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已被封禁，无法使用。';codeField.style.display='none';btn.style.display='none';return;
-    }
-    if(me.status==='frozen'){
-      title.textContent='账号已冻结';sub.textContent='请联系管理员解冻';status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已被冻结，无法使用。';codeField.style.display='none';btn.style.display='none';return;
-    }
-    if(me.state==='expired'){
-      status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已到期（'+esc(fmtTime(me.expires_at))+'），请购买新卡密激活。';
-    }else{
-      status.className='status-box';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 尚未开通会员，请输入卡密激活。';
-    }
-  }
-
-  function renderPlatformHint(){
-    var el=$('platformHint');
-    if(isIOS)el.innerHTML='iPhone：先到「安装客户端」装好小火箭，再回这里选国家 → 一键导入 → 用网页开关直接连接。';
-    else if(isAndroid)el.innerHTML='安卓：先装 FlClash，回这里选国家 → 一键导入配置，再用网页开关一键开始/停止。';
-    else el.innerHTML='电脑：先装 FlClash，选国家 → 一键导入配置；开关请在 FlClash 托盘里开启系统代理。';
-  }
-
-  function renderGrid(){
-    var grid=$('countryGrid');grid.innerHTML='';
-    COUNTRIES.forEach(function(c){
-      var b=document.createElement('button');b.type='button';b.className='country'+(c.code===selected?' on':'');
-      b.innerHTML='<span class="cf">'+c.flag+'</span><span>'+c.name+'</span>';b.title=c.name+' '+c.code.toUpperCase();
-      b.addEventListener('click',function(){if(c.code===selected)return;selected=c.code;localStorage.setItem('xq_country',selected);renderGrid();lastCheck=0;if(me&&me.active)check();});
-      grid.appendChild(b);
-    });
-    var t=countryOf(selected);$('targetLabel').textContent='当前目标：'+t.name+' '+t.code.toUpperCase();$('switchTitle').textContent=t.name+'网络开关';
-  }
-
-  function fetchJSON(url,timeout){
-    return new Promise(function(resolve,reject){
-      var ctrl=('AbortController' in window)?new AbortController():null;
-      var timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(new Error('timeout'));},timeout||9000);
-      fetch(url,{cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){clearTimeout(timer);resolve(d);}).catch(function(e){clearTimeout(timer);reject(e);});
-    });
-  }
-  function getGeo(){
-    return fetchJSON('https://api.country.is/',8000).then(function(d){if(!d||!d.country)throw new Error('geo');return {ip:d.ip,country:d.country};}).catch(function(){
-      return fetchJSON('https://ipwho.is/',9000).then(function(d){if(!d||d.success===false)throw new Error('geo');return {ip:d.ip,country:d.country_code};});
-    }).catch(function(){
-      return fetchJSON('https://api.ip.sb/geoip',9000).then(function(d){if(!d||!d.country_code)throw new Error('geo');return {ip:d.ip,country:d.country_code};});
-    });
-  }
-
-  function setState(state,titleText,subText,badgeTxt){
-    $('ring').className='ring '+state;$('title').textContent=titleText;$('subtitle').textContent=subText;
-    $('badge').className='net-badge'+(state==='ok'?' ok':state==='fail'?' fail':'');$('badgeText').textContent=badgeTxt;
-  }
-  function paintSwitch(on,text,busy){
-    vpnOn=!!on;var b=$('vpnToggle');b.classList.toggle('on',!!on);b.setAttribute('aria-checked',vpnOn?'true':'false');b.disabled=!!busy;
-    $('switchRow').classList.toggle('on',!!on);$('switchText').textContent=text;
-  }
-
-  function check(){
-    if(checking||!me||!me.active)return;
-    checking=true;lastCheck=Date.now();$('retry').disabled=true;
-    setState('loading','正在检测网络…','确认当前出口是不是'+countryOf(selected).name,'CHECKING');
-    $('country').textContent='检测中';$('flag').textContent='🌐';$('ip').textContent='正在获取';$('meta').textContent='';
-    var start=Date.now();
-    getGeo().then(function(d){
-      var ms=Date.now()-start,code=(d.country||'').toUpperCase(),target=selected.toUpperCase(),isMatch=code===target,t=countryOf(selected);
-      $('country').textContent=(code? (isMatch?t.name+' '+code:code):'未知');$('flag').textContent=flagOf(code);$('ip').textContent=d.ip||'未获取到';
-      $('meta').textContent='检测耗时 '+ms+' ms · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
-      if(isMatch){
-        setState('ok','连接成功','已通过'+t.name+'网络访问，可以打开目标网站了',target+' ONLINE');paintSwitch(true,'已开启 · 点一下关闭',false);
-      }else{
-        setState('fail','连接未生效','当前出口不是'+t.name+'，请检查所选配置或重新一键导入',code?('NOT '+target):'OFFLINE');paintSwitch(false,'已关闭 · 点一下开启',false);
-      }
-      checking=false;$('retry').disabled=false;
-    }).catch(function(){
-      $('country').textContent='检测失败';$('flag').textContent='🌐';$('ip').textContent='未获取到';$('meta').textContent='请检查网络后重试';
-      setState('fail','检测失败','无法获取网络信息，请检查连接后重试','OFFLINE');paintSwitch(false,'检测失败 · 点一下重试',false);
-      checking=false;$('retry').disabled=false;
-    });
-  }
-
-  function subUrl(cc,fmt){return API+'/api/sub?token='+encodeURIComponent(token)+'&country='+encodeURIComponent(cc)+'&format='+fmt;}
-
-  function importSelected(){
-    if(!me||!me.active){showGate('activate');renderActivate();return;}
-    var cc=selected,fmt=isIOS?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
-    if(isIOS){
-      var b=btoa(url);
-      location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起小火箭 · 一键导入 '+t.name+' 配置');
-    }else if(isAndroid||isDesktop){
-      location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起 FlClash · 一键导入 '+t.name+' 配置');
-    }
-    setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
-  }
-
-  function toggleSwitch(){
-    if(switching||checking||!me||!me.active)return;
-    var turningOff=vpnOn;
-    if(isDesktop){
-      showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键导入所选国家配置」即可自动更新配置。');
-      return;
-    }
-    switching=true;paintSwitch(!turningOff,turningOff?'正在关闭…':'正在开启…',true);
-    $('badge').className='net-badge';$('badgeText').textContent='SWITCHING';
-    if(isIOS){location.href=turningOff?'shadowrocket://disconnect':'shadowrocket://connect';}
-    else if(isAndroid){
-      var act=turningOff?'com.follow.clash.action.STOP':'com.follow.clash.action.START';
-      var fb=encodeURIComponent(location.href);
-      location.href='intent://'+(turningOff?'stop':'start')+'#Intent;scheme=clash;package=com.follow.clash;action='+act+';S.browser_fallback_url='+fb+';end';
-    }
-    setTimeout(function(){if(switching){switching=false;check();}},3000);
-  }
-
-  function startHeartbeat(){
-    stopHeartbeat();
-    var sec=parseInt((settings&&settings.heartbeat_interval)||45,10);if(!sec||sec<15)sec=45;
-    hbTimer=setInterval(function(){
-      if(document.hidden||!token)return;
-      api('/api/heartbeat',{method:'POST'}).then(function(d){if(d.user){me=d.user;settings=Object.assign(settings,d.settings||{});renderUser();if(!me.active||me.status==='banned'||me.status==='frozen'){applyUser();}}}).catch(function(e){
-        if(e&&e.status===403){api('/api/me').then(function(d){me=d.user;settings=d.settings||settings;applyUser();}).catch(function(){});}
-      });
-    },sec*1000);
-  }
-  function stopHeartbeat(){if(hbTimer){clearInterval(hbTimer);hbTimer=null;}}
-
-  function resumeCheck(){
-    if(document.hidden||!token||!me||!me.active)return;
-    setTimeout(function(){if(!checking&&Date.now()-lastCheck>1500)check();},700);
-  }
-
-  function showTip(title,html){$('tipTitle').textContent=title;$('tipBody').innerHTML=html;$('tipModal').hidden=false;}
-  function closeTip(){$('tipModal').hidden=true;}
-
-  function showAddDesktop(){
-    if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});return;}
-    if(isIOS){
-      showTip('添加到 iPhone 桌面','<b>必须用 Safari 打开本页：</b><br>1. 点底部中间的「分享」按钮<br>2. 往下滑，点「添加到主屏幕」<br>3. 点右上角「添加」<br><br>之后从桌面 xQ 图标打开即可。');
-    }else if(isAndroid){
-      showTip('添加到安卓桌面','在浏览器右上角菜单（⋮）里点「添加到主屏幕」或「安装应用」。<br><br>之后从桌面 xQ 图标打开。');
-    }else{
-      showTip('添加到电脑桌面','在浏览器地址栏右侧点「安装」图标，或菜单里点「安装 xQ / 添加到桌面」。<br><br>Chrome / Edge 都支持把网页安装成桌面应用。');
-    }
-  }
-
-  $('tabLogin').addEventListener('click',function(){setAuthMode('login');});
-  $('tabRegister').addEventListener('click',function(){setAuthMode('register');});
-  $('authSubmit').addEventListener('click',doAuth);
-  $('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth();});
-  $('authUser').addEventListener('keydown',function(e){if(e.key==='Enter')$('authPass').focus();});
-  $('activateBtn').addEventListener('click',function(){
-    var code=$('codeInput').value.trim();$('actMsg').className='form-msg';$('actMsg').textContent='';
-    if(!code){$('actMsg').textContent='请输入卡密';return;}
-    $('activateBtn').disabled=true;
-    api('/api/activate',{method:'POST',body:{code:code}}).then(function(d){
-      $('codeInput').value='';$('actMsg').className='form-msg ok';$('actMsg').textContent=d.message||'激活成功';
-      if(d.user)me=d.user;applyUser();toast('激活成功，已开通会员');
-    }).catch(function(e){$('actMsg').className='form-msg';$('actMsg').textContent=e.message||'激活失败';}).then(function(){$('activateBtn').disabled=false;});
-  });
-  $('refreshMe').addEventListener('click',function(){loadMe().then(function(){toast('状态已刷新');});});
-  $('actLogout').addEventListener('click',function(){api('/api/logout',{method:'POST'}).catch(function(){});clearLocal();setAuthMode('login');showGate('login');});
-  $('logoutBtn').addEventListener('click',function(){api('/api/logout',{method:'POST'}).catch(function(){});clearLocal();setAuthMode('login');showGate('login');});
-  $('copyQQ').addEventListener('click',function(){
-    var qq=settings.admin_qq||'';if(!qq)return;
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(qq).then(function(){toast('已复制管理员 QQ');}).catch(function(){showTip('管理员 QQ','<b>'+esc(qq)+'</b>');});}
-    else showTip('管理员 QQ','<b>'+esc(qq)+'</b>');
-  });
-  $('retry').addEventListener('click',function(){lastCheck=0;check();});
-  $('vpnToggle').addEventListener('click',toggleSwitch);
-  $('importBtn').addEventListener('click',importSelected);
-  $('copyBtn').addEventListener('click',function(){
-    if(!me||!me.active){showGate('activate');renderActivate();return;}
-    var url=subUrl(selected,isIOS?'sr':'clash');
-    function ok(){toast('已复制当前国家订阅地址');}
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');});}
-    else showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');
-  });
-  $('installOpen').addEventListener('click',function(e){
-    e.preventDefault();$('installFrame').src='install.html?embed=1';$('installModal').hidden=false;document.body.style.overflow='hidden';
-  });
-  function closeInstall(){$('installModal').hidden=true;document.body.style.overflow='';}
-  $('installClose').addEventListener('click',closeInstall);
-  $('installBackdrop').addEventListener('click',closeInstall);
-  $('addDesktop').addEventListener('click',function(e){e.preventDefault();showAddDesktop();});
-  $('tipClose').addEventListener('click',closeTip);$('tipBackdrop').addEventListener('click',closeTip);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeTip();closeInstall();}});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)resumeCheck();});
-  window.addEventListener('pageshow',function(){setTimeout(resumeCheck,300);});
-  window.addEventListener('focus',function(){setTimeout(resumeCheck,300);});
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
-
-  renderGrid();renderPlatformHint();setAuthMode('login');
-  if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
-  if(token){showGate('login');$('gate').hidden=false;loadMe();}else{showGate('login');}
+'use strict';
+var API='https://xq-api.zzz777zzz.top';
+var COUNTRIES=[
+{code:'us',name:'美国',flag:'🇺🇸'},{code:'fr',name:'法国',flag:'🇫🇷'},{code:'de',name:'德国',flag:'🇩🇪'},{code:'nl',name:'荷兰',flag:'🇳🇱'},{code:'jp',name:'日本',flag:'🇯🇵'},
+{code:'sg',name:'新加坡',flag:'🇸🇬'},{code:'th',name:'泰国',flag:'🇹🇭'},{code:'in',name:'印度',flag:'🇮🇳'},{code:'kr',name:'韩国',flag:'🇰🇷'},{code:'ca',name:'加拿大',flag:'🇨🇦'}
+];
+var PLAN_NAMES={hour:'小时卡',day:'天卡',week:'周卡',month:'月卡',quarter:'季卡',year:'年卡',permanent:'永久卡',count:'次数卡'};
+var ua=navigator.userAgent||'';
+var isIOS=/iPhone|iPad|iPod/i.test(ua);
+var isAndroid=/Android/i.test(ua);
+var isDesktop=!isIOS&&!isAndroid;
+var token=localStorage.getItem('xq_token')||'';
+var deviceId=localStorage.getItem('xq_device')||'';
+if(!deviceId){deviceId='dev_'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('xq_device',deviceId);}
+var selected=localStorage.getItem('xq_country')||'us';
+if(!COUNTRIES.some(function(c){return c.code===selected;}))selected='us';
+var me=null,settings={},authMode='login',checking=false,switching=false,vpnOn=false,lastCheck=0,hbTimer=null,deferredPrompt=null;
+var IOS_PRIMARY={us:'xQ-US-4',fr:'xQ-FR-1',de:'xQ-DE-1',nl:'xQ-NL-1',jp:'xQ-JP-1',sg:'xQ-SG-1',th:'xQ-TH-4',in:'xQ-IN-1',kr:'xQ-KR-1',ca:'xQ-CA-1'};
+var pendingIos=null;
+try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.node&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos=pios;}catch(e){}
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function flagOf(code){if(!code||code.length!==2)return '🌐';var c=code.toUpperCase();return String.fromCodePoint(127397+c.charCodeAt(0),127397+c.charCodeAt(1));}
+function countryOf(code){return COUNTRIES.filter(function(c){return c.code===code;})[0]||{code:code,name:code.toUpperCase(),flag:flagOf(code)};}
+function fmtTime(ts){if(!ts)return '—';var d=new Date(ts);function p(n){return n<10?'0'+n:''+n;}return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());}
+function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove('show');},ms||2600);}
+function api(path,opts){
+opts=opts||{};
+var headers={'Content-Type':'application/json'};
+if(token)headers.Authorization='Bearer '+token;
+if(opts.headers)Object.keys(opts.headers).forEach(function(k){headers[k]=opts.headers[k];});
+return fetch(API+path,{method:opts.method||'GET',headers:headers,body:opts.body?JSON.stringify(opts.body):undefined,cache:'no-store'}).then(function(r){
+return r.json().catch(function(){return {ok:false,message:'服务暂不可用，请稍后重试'};}).then(function(d){
+if(!r.ok||!d.ok){
+var err=new Error(d.message||'请求失败');err.data=d;err.status=r.status;
+if(r.status===401&&token&&path!=='/api/login'&&path!=='/api/register'){clearLocal();showGate('login');}
+throw err;
+}
+return d;
+});
+});
+}
+function clearLocal(){token='';localStorage.removeItem('xq_token');me=null;stopHeartbeat();}
+function showGate(view){
+$('gate').hidden=false;$('app').hidden=true;$('userbar').hidden=true;
+$('loginPanel').hidden=view!=='login';$('activatePanel').hidden=view!=='activate';
+if(view==='login'){setTimeout(function(){var f=$('authUser');if(f&&!f.value)f.focus();},80);}
+}
+function hideGate(){$('gate').hidden=true;$('app').hidden=false;$('userbar').hidden=false;}
+function setAuthMode(mode){
+authMode=mode;
+$('tabLogin').classList.toggle('on',mode==='login');
+$('tabRegister').classList.toggle('on',mode==='register');
+$('authSubmit').textContent=mode==='login'?'登录':'注册并登录';
+$('authPass').setAttribute('autocomplete',mode==='login'?'current-password':'new-password');
+$('authMsg').textContent='';$('authMsg').className='form-msg';
+}
+function doAuth(){
+var username=$('authUser').value.trim(),password=$('authPass').value;
+$('authMsg').className='form-msg';$('authMsg').textContent='';
+if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){$('authMsg').textContent='账号需为 3-20 位字母、数字或下划线';return;}
+if(password.length<6){$('authMsg').textContent='密码至少 6 位';return;}
+$('authSubmit').disabled=true;
+var p=authMode==='register'?api('/api/register',{method:'POST',body:{username:username,password:password}}):Promise.resolve();
+p.then(function(){
+return api('/api/login',{method:'POST',body:{username:username,password:password,device_id:deviceId}});
+}).then(function(d){
+token=d.token;localStorage.setItem('xq_token',token);me=d.user;settings=d.settings||{};
+$('authPass').value='';loadMe();
+}).catch(function(e){
+$('authMsg').textContent=e.message||'操作失败';$('authMsg').className='form-msg';
+}).then(function(){$('authSubmit').disabled=false;});
+}
+function loadMe(){
+if(!token){showGate('login');return Promise.resolve();}
+return api('/api/me').then(function(d){
+me=d.user;settings=d.settings||{};applyUser();
+}).catch(function(e){
+if(token&&!me){showGate('login');$('authMsg').textContent=e.message||'登录已失效，请重新登录';}
+});
+}
+function applyUser(){
+if(!me){showGate('login');return;}
+renderUser();
+if(me.status==='banned'||me.status==='frozen'||me.state==='banned'||me.state==='frozen'){
+showGate('activate');renderActivate();return;
+}
+if(!me.active){showGate('activate');renderActivate();return;}
+hideGate();renderUser();renderAnnounce();renderGrid();renderPlatformHint();
+startHeartbeat();if(!checking&&Date.now()-lastCheck>1200)check();
+}
+function renderUser(){
+if(!me)return;
+var plan=PLAN_NAMES[me.plan]||me.plan||'未开通';
+var exp=me.is_permanent?'永久有效':(me.expires_at?'到期 '+fmtTime(me.expires_at):'未激活');
+$('userInfo').innerHTML='<b>'+esc(me.username)+'</b> · '+esc(plan)+' · '+esc(exp);
+}
+function renderAnnounce(){
+var a=settings.announcement||'';
+$('announce').hidden=!a;$('announce').textContent=a;
+}
+function renderActivate(){
+if(!me)return;
+var qq=settings.admin_qq||'';
+$('adminQQ').textContent=qq||'后台未设置 QQ';
+$('copyQQ').disabled=!qq;
+var title=$('actTitle'),sub=$('actSub'),status=$('actStatus'),codeField=$('codeField'),btn=$('activateBtn'),msg=$('actMsg');
+title.textContent='激活卡密';codeField.style.display='';btn.style.display='';sub.textContent='一张卡密只能绑定一个账号，首次激活才开始计时';
+msg.textContent='';msg.className='form-msg';
+if(me.status==='banned'){
+title.textContent='账号已封禁';sub.textContent='请联系管理员处理';status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已被封禁，无法使用。';codeField.style.display='none';btn.style.display='none';return;
+}
+if(me.status==='frozen'){
+title.textContent='账号已冻结';sub.textContent='请联系管理员解冻';status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已被冻结，无法使用。';codeField.style.display='none';btn.style.display='none';return;
+}
+if(me.state==='expired'){
+status.className='status-box warn';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 已到期（'+esc(fmtTime(me.expires_at))+'），请购买新卡密激活。';
+}else{
+status.className='status-box';status.innerHTML='账号 <b>'+esc(me.username)+'</b> 尚未开通会员，请输入卡密激活。';
+}
+}
+function renderPlatformHint(){
+var el=$('platformHint');
+if(isIOS)el.innerHTML='iPhone：装好小火箭 → 选国家 → 点「一键导入」→ 回本页点绿色按钮「自动选中节点并连接」→ 用网页开关连接。';
+else if(isAndroid)el.innerHTML='安卓：先装 FlClash，回这里选国家 → 一键导入配置，再用网页开关一键开始/停止。';
+else el.innerHTML='电脑：先装 FlClash，选国家 → 一键导入配置；开关请在 FlClash 托盘里开启系统代理。';
+}
+function savePendingIos(p){
+pendingIos=p;
+try{if(p)sessionStorage.setItem('xq_ios_pending',JSON.stringify(p));else sessionStorage.removeItem('xq_ios_pending');}catch(e){}
+}
+function renderIosStep(){
+var btn=$('importBtn'),box=$('iosStep');
+var step=(isIOS&&pendingIos&&pendingIos.cc===selected)?pendingIos:null;
+if(step){
+btn.classList.add('next-step');
+btn.textContent='② 自动选中 '+step.node+' 并连接';
+box.hidden=false;
+box.innerHTML='<b>还差最后一步：</b>配置已导入小火箭。点上面绿色按钮，会自动切到 <b>'+esc(step.node)+'</b>，不用自己进小火箭找节点。<br>如果 VPN 还没打开，切完回本页点一下网页开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();importSelected();});
+}else{
+btn.classList.remove('next-step');
+btn.textContent='⚡ 一键导入所选国家配置';
+box.hidden=true;box.innerHTML='';
+}
+}
+function renderGrid(){
+var grid=$('countryGrid');grid.innerHTML='';
+COUNTRIES.forEach(function(c){
+var b=document.createElement('button');b.type='button';b.className='country'+(c.code===selected?' on':'');
+b.innerHTML='<span class="cf">'+c.flag+'</span><span>'+c.name+'</span>';b.title=c.name+' '+c.code.toUpperCase();
+b.addEventListener('click',function(){if(c.code===selected)return;selected=c.code;localStorage.setItem('xq_country',selected);renderGrid();lastCheck=0;if(me&&me.active)check();});
+grid.appendChild(b);
+});
+var t=countryOf(selected);$('targetLabel').textContent='当前目标：'+t.name+' '+t.code.toUpperCase();$('switchTitle').textContent=t.name+'网络开关';
+renderIosStep();
+}
+function fetchJSON(url,timeout){
+return new Promise(function(resolve,reject){
+var ctrl=('AbortController' in window)?new AbortController():null;
+var timer=setTimeout(function(){if(ctrl)ctrl.abort();reject(new Error('timeout'));},timeout||9000);
+fetch(url,{cache:'no-store',signal:ctrl?ctrl.signal:undefined}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json();}).then(function(d){clearTimeout(timer);resolve(d);}).catch(function(e){clearTimeout(timer);reject(e);});
+});
+}
+function getGeo(){
+return fetchJSON('https://api.country.is/',8000).then(function(d){if(!d||!d.country)throw new Error('geo');return {ip:d.ip,country:d.country};}).catch(function(){
+return fetchJSON('https://ipwho.is/',9000).then(function(d){if(!d||d.success===false)throw new Error('geo');return {ip:d.ip,country:d.country_code};});
+}).catch(function(){
+return fetchJSON('https://api.ip.sb/geoip',9000).then(function(d){if(!d||!d.country_code)throw new Error('geo');return {ip:d.ip,country:d.country_code};});
+});
+}
+function setState(state,titleText,subText,badgeTxt){
+$('ring').className='ring '+state;$('title').textContent=titleText;$('subtitle').textContent=subText;
+$('badge').className='net-badge'+(state==='ok'?' ok':state==='fail'?' fail':'');$('badgeText').textContent=badgeTxt;
+}
+function paintSwitch(on,text,busy){
+vpnOn=!!on;var b=$('vpnToggle');b.classList.toggle('on',!!on);b.setAttribute('aria-checked',vpnOn?'true':'false');b.disabled=!!busy;
+$('switchRow').classList.toggle('on',!!on);$('switchText').textContent=text;
+}
+function check(){
+if(checking||!me||!me.active)return;
+checking=true;lastCheck=Date.now();$('retry').disabled=true;
+setState('loading','正在检测网络…','确认当前出口是不是'+countryOf(selected).name,'CHECKING');
+$('country').textContent='检测中';$('flag').textContent='🌐';$('ip').textContent='正在获取';$('meta').textContent='';
+var start=Date.now();
+getGeo().then(function(d){
+var ms=Date.now()-start,code=(d.country||'').toUpperCase(),target=selected.toUpperCase(),isMatch=code===target,t=countryOf(selected);
+$('country').textContent=(code? (isMatch?t.name+' '+code:code):'未知');$('flag').textContent=flagOf(code);$('ip').textContent=d.ip||'未获取到';
+$('meta').textContent='检测耗时 '+ms+' ms · '+new Date().toLocaleTimeString('zh-CN',{hour12:false});
+if(isMatch){
+setState('ok','连接成功','已通过'+t.name+'网络访问，可以打开目标网站了',target+' ONLINE');paintSwitch(true,'已开启 · 点一下关闭',false);
+}else{
+setState('fail','连接未生效','当前出口不是'+t.name+'，请检查所选配置或重新一键导入',code?('NOT '+target):'OFFLINE');paintSwitch(false,'已关闭 · 点一下开启',false);
+}
+checking=false;$('retry').disabled=false;
+}).catch(function(){
+$('country').textContent='检测失败';$('flag').textContent='🌐';$('ip').textContent='未获取到';$('meta').textContent='请检查网络后重试';
+setState('fail','检测失败','无法获取网络信息，请检查连接后重试','OFFLINE');paintSwitch(false,'检测失败 · 点一下重试',false);
+checking=false;$('retry').disabled=false;
+});
+}
+function subUrl(cc,fmt){return API+'/api/sub?token='+encodeURIComponent(token)+'&country='+encodeURIComponent(cc)+'&format='+fmt;}
+function importSelected(){
+if(!me||!me.active){showGate('activate');renderActivate();return;}
+var cc=selected,fmt=isIOS?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
+if(isIOS){
+var node=IOS_PRIMARY[cc]||('xQ-'+cc.toUpperCase()+'-1');
+if(pendingIos&&pendingIos.cc===cc&&pendingIos.node===node){
+location.href='shadowrocket://select?s='+encodeURIComponent(node);
+toast('正在小火箭里自动选中 '+node+' 并切换…',3200);
+setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2200);
+return;
+}
+var b=btoa(url);
+savePendingIos({cc:cc,node:node,ts:Date.now()});
+renderIosStep();
+location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
+toast('正在调起小火箭导入；回到本页后再点一次绿色按钮，就会自动选中 '+node,3800);
+setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1600);
+return;
+}else if(isAndroid||isDesktop){
+location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+toast('正在调起 FlClash · 一键导入 '+t.name+' 配置');
+}
+setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
+}
+function toggleSwitch(){
+if(switching||checking||!me||!me.active)return;
+var turningOff=vpnOn;
+if(isDesktop){
+showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键导入所选国家配置」即可自动更新配置。');
+return;
+}
+switching=true;paintSwitch(!turningOff,turningOff?'正在关闭…':'正在开启…',true);
+$('badge').className='net-badge';$('badgeText').textContent='SWITCHING';
+if(isIOS){location.href=turningOff?'shadowrocket://disconnect':'shadowrocket://connect';}
+else if(isAndroid){
+var act=turningOff?'com.follow.clash.action.STOP':'com.follow.clash.action.START';
+var fb=encodeURIComponent(location.href);
+location.href='intent://'+(turningOff?'stop':'start')+'#Intent;scheme=clash;package=com.follow.clash;action='+act+';S.browser_fallback_url='+fb+';end';
+}
+setTimeout(function(){if(switching){switching=false;check();}},3000);
+}
+function startHeartbeat(){
+stopHeartbeat();
+var sec=parseInt((settings&&settings.heartbeat_interval)||45,10);if(!sec||sec<15)sec=45;
+hbTimer=setInterval(function(){
+if(document.hidden||!token)return;
+api('/api/heartbeat',{method:'POST'}).then(function(d){if(d.user){me=d.user;settings=Object.assign(settings,d.settings||{});renderUser();if(!me.active||me.status==='banned'||me.status==='frozen'){applyUser();}}}).catch(function(e){
+if(e&&e.status===403){api('/api/me').then(function(d){me=d.user;settings=d.settings||settings;applyUser();}).catch(function(){});}
+});
+},sec*1000);
+}
+function stopHeartbeat(){if(hbTimer){clearInterval(hbTimer);hbTimer=null;}}
+function resumeCheck(){
+if(document.hidden||!token||!me||!me.active)return;
+setTimeout(function(){if(!checking&&Date.now()-lastCheck>1500)check();},700);
+}
+function showTip(title,html){$('tipTitle').textContent=title;$('tipBody').innerHTML=html;$('tipModal').hidden=false;}
+function closeTip(){$('tipModal').hidden=true;}
+function showAddDesktop(){
+if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;});return;}
+if(isIOS){
+showTip('添加到 iPhone 桌面','<b>必须用 Safari 打开本页：</b><br>1. 点底部中间的「分享」按钮<br>2. 往下滑，点「添加到主屏幕」<br>3. 点右上角「添加」<br><br>之后从桌面 xQ 图标打开即可。');
+}else if(isAndroid){
+showTip('添加到安卓桌面','在浏览器右上角菜单（⋮）里点「添加到主屏幕」或「安装应用」。<br><br>之后从桌面 xQ 图标打开。');
+}else{
+showTip('添加到电脑桌面','在浏览器地址栏右侧点「安装」图标，或菜单里点「安装 xQ / 添加到桌面」。<br><br>Chrome / Edge 都支持把网页安装成桌面应用。');
+}
+}
+// events
+$('tabLogin').addEventListener('click',function(){setAuthMode('login');});
+$('tabRegister').addEventListener('click',function(){setAuthMode('register');});
+$('authSubmit').addEventListener('click',doAuth);
+$('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth();});
+$('authUser').addEventListener('keydown',function(e){if(e.key==='Enter')$('authPass').focus();});
+$('activateBtn').addEventListener('click',function(){
+var code=$('codeInput').value.trim();$('actMsg').className='form-msg';$('actMsg').textContent='';
+if(!code){$('actMsg').textContent='请输入卡密';return;}
+$('activateBtn').disabled=true;
+api('/api/activate',{method:'POST',body:{code:code}}).then(function(d){
+$('codeInput').value='';$('actMsg').className='form-msg ok';$('actMsg').textContent=d.message||'激活成功';
+if(d.user)me=d.user;applyUser();toast('激活成功，已开通会员');
+}).catch(function(e){$('actMsg').className='form-msg';$('actMsg').textContent=e.message||'激活失败';}).then(function(){$('activateBtn').disabled=false;});
+});
+$('refreshMe').addEventListener('click',function(){loadMe().then(function(){toast('状态已刷新');});});
+$('actLogout').addEventListener('click',function(){api('/api/logout',{method:'POST'}).catch(function(){});clearLocal();setAuthMode('login');showGate('login');});
+$('logoutBtn').addEventListener('click',function(){api('/api/logout',{method:'POST'}).catch(function(){});clearLocal();setAuthMode('login');showGate('login');});
+$('copyQQ').addEventListener('click',function(){
+var qq=settings.admin_qq||'';if(!qq)return;
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(qq).then(function(){toast('已复制管理员 QQ');}).catch(function(){showTip('管理员 QQ','<b>'+esc(qq)+'</b>');});}
+else showTip('管理员 QQ','<b>'+esc(qq)+'</b>');
+});
+$('retry').addEventListener('click',function(){lastCheck=0;check();});
+$('vpnToggle').addEventListener('click',toggleSwitch);
+$('importBtn').addEventListener('click',importSelected);
+$('copyBtn').addEventListener('click',function(){
+if(!me||!me.active){showGate('activate');renderActivate();return;}
+var url=subUrl(selected,isIOS?'sr':'clash');
+function ok(){toast('已复制当前国家订阅地址');}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');});}
+else showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');
+});
+$('installOpen').addEventListener('click',function(e){
+e.preventDefault();$('installFrame').src='install.html?embed=1';$('installModal').hidden=false;document.body.style.overflow='hidden';
+});
+function closeInstall(){$('installModal').hidden=true;document.body.style.overflow='';}
+$('installClose').addEventListener('click',closeInstall);
+$('installBackdrop').addEventListener('click',closeInstall);
+$('addDesktop').addEventListener('click',function(e){e.preventDefault();showAddDesktop();});
+$('tipClose').addEventListener('click',closeTip);$('tipBackdrop').addEventListener('click',closeTip);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeTip();closeInstall();}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){renderIosStep();resumeCheck();}});
+window.addEventListener('pageshow',function(){setTimeout(function(){renderIosStep();resumeCheck();},300);});
+window.addEventListener('focus',function(){setTimeout(function(){renderIosStep();resumeCheck();},300);});
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
+// boot
+renderGrid();renderPlatformHint();setAuthMode('login');
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
+if(token){showGate('login');$('gate').hidden=false;loadMe();}else{showGate('login');}
 })();
 </script>
 </body>
