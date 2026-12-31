@@ -14,7 +14,7 @@
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;min-height:100%}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;color:#fff;background:#07100b;overflow-x:hidden;min-height:100dvh}
-  .bg{position:fixed;inset:0;z-index:-2;background-image:url('https://aka.doubaocdn.com/s/EpUI2iJqzi');background-size:cover;background-position:center center;background-repeat:no-repeat;filter:saturate(1.04) brightness(.94)}
+  .bg{position:fixed;inset:0;z-index:-2;background-image:url('bg.webp');background-size:cover;background-position:center center;background-repeat:no-repeat;filter:saturate(1.04) brightness(.94)}
   .shade{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 60% at 50% 0%,rgba(0,0,0,.3),transparent 70%),linear-gradient(180deg,rgba(5,8,5,.82) 0%,rgba(5,8,5,.46) 24%,rgba(5,8,5,.10) 44%,rgba(5,8,5,.05) 60%,rgba(5,8,5,.34) 100%)}
   .wrap{width:100%;max-width:430px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 34px}
   .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
@@ -138,6 +138,13 @@
   .install-link.secondary{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.22);box-shadow:none}
   .install-link.tiktok-link{background:linear-gradient(135deg,#25f4ee 0%,#fff 46%,#fe2c55 100%);color:#150a0d;box-shadow:0 8px 24px rgba(254,44,85,.26)}
   .install-link:active{transform:scale(.98)}
+  .repair-btn{display:block;width:100%;margin:9px 0 0;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,215,106,.4);background:rgba(255,215,106,.1);color:#ffe6a3;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+  .repair-btn[hidden]{display:none}
+  .repair-btn:active{transform:scale(.985)}
+  .expiry-banner{display:block;width:100%;margin:0 0 9px;padding:9px 12px;border-radius:12px;border:1px solid rgba(255,130,100,.35);background:rgba(255,130,100,.1);color:#ffd0c0;font:inherit;font-size:11px;font-weight:700;text-align:center;cursor:pointer}
+  .expiry-banner[hidden]{display:none}
+  .auth-extra{display:flex;justify-content:space-between;gap:8px;margin-top:9px;font-size:10.5px}
+  .auth-extra button{border:0;background:none;padding:0;margin:0;box-shadow:none;color:rgba(255,230,163,.75);font:inherit;text-decoration:underline;cursor:pointer;width:auto}
   .modal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:18px}
   .modal[hidden]{display:none}
   .modal-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -197,6 +204,7 @@
     <div class="net-badge" id="badge"><i></i><span id="badgeText">CHECKING</span></div>
   </div>
   <div class="userbar" id="userbar"><div class="u-info" id="userInfo">—</div><button class="linkbtn" id="logoutBtn" type="button">退出登录</button></div>
+  <button class="expiry-banner" id="expiryBanner" type="button" hidden></button>
   <button class="announce" id="announce" type="button" hidden aria-label="查看购买或续卡密"><span class="ticker-track" id="announceTrack"></span></button>
   <div class="card">
     <div class="ring loading" id="ring"><div class="spinner"></div><div class="icon check">✓</div><div class="icon warn">!</div></div>
@@ -219,6 +227,7 @@
     </div>
     <button id="importBtn" type="button">🚀 一键配置并开启（新手推荐）</button>
     <div class="ios-step" id="iosStep" hidden></div>
+    <button class="repair-btn" id="repairBtn" type="button" hidden>🛠️ 连接未生效？点这里一键修复</button>
     <button class="guide-link" id="guideOpen" type="button" hidden>📖 不会用？点这里看「3 步一键开启」教程</button>
     <div class="btn-row" style="margin-top:8px">
       <button id="retry" class="btn-soft" type="button">↻ 重新检测</button>
@@ -227,8 +236,9 @@
   </div>
   <div class="hint" id="platformHint">连接成功后回到这里检测当前出口，显示目标国家即成功。</div>
   <a class="install-link" href="install.html" id="installOpen">📲 安装客户端 / 查看教程</a>
-  <a class="install-link tiktok-link" href="https://www.tiktok.com/download" id="tiktokDownload" target="_blank" rel="noopener">🎵 安卓下载 TikTok · 点一下直接跳转</a>
+  <a class="install-link tiktok-link" href="https://xq-api.zzz777zzz.top/apk/tiktok-48.4.2.apk" id="tiktokDownload" target="_blank" rel="noopener">🎵 安卓下载 TikTok（APK 直装）</a>
   <a class="install-link secondary" href="#" id="addDesktop">📌 添加到桌面（手机 / 电脑）</a>
+  <a class="install-link secondary" href="#" id="helpOpen">❓ 客服 / 常见问题</a>
 </div>
 
 <button class="renew-fab" id="renewFab" type="button" hidden>续卡密</button>
@@ -244,6 +254,7 @@
         <div class="field"><label>账号（3-20 位字母/数字/下划线）</label><input id="authUser" autocomplete="username" placeholder="请输入账号" maxlength="20"></div>
         <div class="field"><label>密码（6-64 位）</label><div class="pass-wrap"><input id="authPass" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"><button class="pass-eye" id="authEye" type="button" aria-label="显示密码" aria-pressed="false"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
         <button id="authSubmit" type="button">登录</button>
+        <div class="auth-extra"><button id="forgotBtn" type="button">忘记密码 / 账号异常？联系管理员</button></div>
         <div class="form-msg" id="authMsg"></div>
       </div>
       <div id="activatePanel" hidden>
@@ -378,7 +389,10 @@
     $('gate').hidden=false;$('app').hidden=true;$('userbar').hidden=true;
     $('renewFab').hidden=true;closeRenewModal();
     $('loginPanel').hidden=view!=='login';$('activatePanel').hidden=view!=='activate';
-    if(view==='login'){setTimeout(function(){var f=$('authUser');if(f&&!f.value)f.focus();},80);}
+    if(view==='login'){
+      try{var lastU=localStorage.getItem('xq_last_user')||'';if(lastU&&!$('authUser').value)$('authUser').value=lastU;}catch(e){}
+      setTimeout(function(){var f=$('authUser');if(f&&!f.value)f.focus();else if(!$('authPass').value)$('authPass').focus();},80);
+    }
   }
   function hideGate(){$('gate').hidden=true;$('app').hidden=false;$('userbar').hidden=false;}
 
@@ -523,9 +537,13 @@
       return api('/api/login',{method:'POST',body:{username:username,password:password,device_id:deviceId}});
     }).then(function(d){
       token=d.token;localStorage.setItem('xq_token',token);me=d.user;settings=d.settings||{};
+      try{localStorage.setItem('xq_last_user',username);}catch(e){}
       $('authPass').value='';loadMe();setTimeout(sendTelemetry,200);
     }).catch(function(e){
-      $('authMsg').textContent=e.message||'操作失败';$('authMsg').className='form-msg';
+      var msg=e&&e.message||'';
+      if(!msg||/Failed to fetch|NetworkError|Load failed|timeout/i.test(msg))msg='网络连接失败，请检查网络后重试';
+      else if(/账号异常|异常环境|风控/.test(msg))msg=msg+'；如仍无法登录，请点下方联系管理员处理';
+      $('authMsg').textContent=msg||'操作失败';$('authMsg').className='form-msg';
     }).then(function(){$('authSubmit').disabled=false;});
   }
 
@@ -579,6 +597,19 @@
   function renderRenewEntry(){
     var active=!!(me&&me.active&&me.status!=='banned'&&me.status!=='frozen');
     $('renewFab').hidden=!active;
+    var banner=$('expiryBanner');
+    if(banner){
+      var days=null;
+      if(active&&!me.is_permanent&&me.expires_at)days=Math.ceil((me.expires_at-Date.now())/86400000);
+      if(days!==null&&days<=3&&days>=-1){
+        banner.hidden=false;
+        banner.textContent=days<=0?'⏰ 你的会员已到期，点这里续卡密':'⏰ 你的会员还剩 '+days+' 天，点这里续卡密';
+        $('renewFab').textContent=days<=0?'已到期':'剩'+days+'天';
+      }else{
+        banner.hidden=true;
+        $('renewFab').textContent='续卡密';
+      }
+    }
     updateAdminQQText();
   }
   function openRenewModal(){
@@ -745,6 +776,7 @@
   function setState(state,titleText,subText,badgeTxt){
     $('ring').className='ring '+state;$('title').textContent=titleText;$('subtitle').textContent=subText;
     $('badge').className='net-badge'+(state==='ok'?' ok':state==='fail'?' fail':'');$('badgeText').textContent=badgeTxt;
+    var rb=$('repairBtn');if(rb)rb.hidden=(state!=='fail');
   }
   function paintSwitch(on,text,busy){
     vpnOn=!!on;var b=$('vpnToggle');b.classList.toggle('on',!!on);b.setAttribute('aria-checked',vpnOn?'true':'false');b.disabled=!!busy;
@@ -1027,6 +1059,31 @@
     setTimeout(function(){if(!checking&&Date.now()-lastCheck>1500)check();},700);
   }
 
+  function repairConnection(){
+    if(switching||checking||!me||!me.active)return;
+    savePendingIos(null);savePendingClash(null);renderIosStep();
+    toast('正在重新导入 '+countryOf(selected).name+' 配置…',2600);
+    if(isIOS){
+      if(iosClient==='karing')openKaringImport();else importSelected();
+    }else{
+      openClashImport();
+    }
+  }
+
+  function openHelp(){
+    var qq=settings.admin_qq||'';
+    var html='<div style="display:flex;flex-direction:column;gap:9px">'
+      +'<div><b>1. 连接未生效怎么办？</b><br>直接点主页面上的「🛠️ 连接未生效？一键修复」，会重新导入当前国家配置并连接。</div>'
+      +'<div><b>2. 忘记密码 / 账号异常？</b><br>添加管理员 QQ：<b>'+esc(qq||'暂未设置')+'</b> 处理，管理员可以帮你重置或检查账号。</div>'
+      +'<div><b>3. 会员快到期？</b><br>打开主页点「续卡密」，按提示复制管理员 QQ 购买，输入卡密即可续期。</div>'
+      +'<div><b>4. 华为 / 安卓怎么装 TikTok？</b><br>点主页「🎵 安卓下载 TikTok」，直接下载 APK 安装包，不需要 Google Play。</div>'
+      +'<div><b>5. iPhone 用哪个客户端？</b><br>新手选 Karing（免费），已买小火箭的继续用小火箭，按页面 3 步教程操作。</div>'
+      +(qq?'<button type="button" id="tipCopyQQ" style="margin-top:2px;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font:inherit;font-weight:800;cursor:pointer">复制管理员 QQ：'+esc(qq)+'</button>':'')
+      +'</div>';
+    showTip('客服 / 常见问题',html);
+    var b=$('tipCopyQQ');if(b)b.addEventListener('click',copyAdminQQ);
+  }
+
   function maybeAutoGuide(){
     if(!me||!me.active)return;
     var seen='';try{seen=localStorage.getItem('xq_guide_seen')||'';}catch(e){}
@@ -1078,6 +1135,14 @@
   $('logoutBtn').addEventListener('click',function(){api('/api/logout',{method:'POST'}).catch(function(){});clearLocal();setAuthMode('login');showGate('login');});
   $('copyQQ').addEventListener('click',copyAdminQQ);
   $('renewFab').addEventListener('click',openRenewModal);
+  $('expiryBanner').addEventListener('click',openRenewModal);
+  $('forgotBtn').addEventListener('click',function(){
+    var qq=settings.admin_qq||'';
+    showTip('忘记密码 / 账号异常','<div style="line-height:1.8">请添加管理员 QQ：<b>'+esc(qq||'暂未设置')+'</b><br>说明你的 xQ 账号，管理员会帮你处理密码重置或账号异常。</div>'+(qq?'<button type="button" id="tipCopyQQ2" style="margin-top:10px;padding:10px 12px;border-radius:12px;border:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font:inherit;font-weight:800;cursor:pointer">复制管理员 QQ</button>':''));
+    var b=$('tipCopyQQ2');if(b)b.addEventListener('click',copyAdminQQ);
+  });
+  $('repairBtn').addEventListener('click',repairConnection);
+  $('helpOpen').addEventListener('click',function(e){e.preventDefault();openHelp();});
   $('announce').addEventListener('click',openRenewModal);
   $('renewClose').addEventListener('click',closeRenewModal);
   $('renewBackdrop').addEventListener('click',closeRenewModal);
