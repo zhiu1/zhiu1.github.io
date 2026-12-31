@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>xQ 手机端</title>
+<link rel="manifest" href="./app.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="xQ">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+  :root{
+    --bg:#0b0e13; --card:#111722; --card2:#0e141e; --line:#222c3a;
+    --gold:#ffd76a; --gold2:#f2b63c; --text:#edf2f8; --muted:#8d98aa;
+    --green:#4df0b8; --red:#ff8b7a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;}
+  body{min-height:100vh; padding-bottom:calc(28px + env(safe-area-inset-bottom));}
+  .wrap{max-width:560px; margin:0 auto; padding:calc(14px + env(safe-area-inset-top)) 14px 0;}
+  header{display:flex; align-items:center; gap:10px; padding:6px 2px 14px;}
+  .brand{display:flex; align-items:center; gap:8px; font-weight:900; font-size:24px; color:var(--gold); letter-spacing:.4px;}
+  .brand .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(77,240,184,.75);}
+  .brand small{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:0;}
+  .head-tag{margin-left:auto; font-size:11px; color:#9fb0c5; border:1px solid var(--line);
+    padding:5px 9px; border-radius:999px; background:#101621;}
+  .card{background:linear-gradient(180deg,var(--card),var(--card2)); border:1px solid var(--line);
+    border-radius:16px; padding:14px; margin-bottom:12px;}
+  .card-title{display:flex; align-items:center; gap:8px; font-size:14px; font-weight:800; margin:0 0 10px;}
+  .card-title .ico{font-size:15px;}
+  .card-title .right{margin-left:auto; font-size:11px; color:var(--muted); font-weight:500;}
+  .info-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
+  .info{background:#0b111a; border:1px solid #1b2533; border-radius:10px; padding:8px 10px; min-width:0;}
+  .info .k{font-size:10.5px; color:var(--muted); margin-bottom:3px;}
+  .info .v{font-size:12.5px; color:#e7eef7; font-weight:700; line-height:1.35; word-break:break-word;}
+  .full{grid-column:1 / -1;}
+  .ip-line{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  .live{width:8px;height:8px;border-radius:50%;background:#657287;flex:0 0 auto;}
+  .live.cn{background:#ffb45c;}
+  .live.oversea{background:var(--green);box-shadow:0 0 8px rgba(77,240,184,.7);}
+  #ipText{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:16px; font-weight:800; color:#fff;}
+  #ipLoc{font-size:13px; color:var(--gold); font-weight:800;}
+  #ipNote{font-size:11px; color:#6e7d91; line-height:1.4; margin-top:5px;}
+  .btn{border:0; border-radius:11px; padding:10px 12px; font-weight:800; font-size:13px; cursor:pointer;
+    background:#1a2433; color:#dbe6f3; border:1px solid #2a374a;}
+  .btn:active{transform:scale(.985);}
+  .btn.gold{background:linear-gradient(180deg,#ffe08a,#f2b63c); color:#241700; border:0;}
+  .btn.ghost{background:transparent; border:1px solid #2a374a; color:#b8c6d8;}
+  .btn.sm{padding:7px 10px; font-size:12px; border-radius:9px;}
+  .btn-row{display:flex; gap:8px; margin-top:10px;}
+  .btn-row .btn{flex:1;}
+  #gpsBox{margin-top:10px; background:#0b111a; border:1px solid #1b2533; border-radius:11px; padding:10px 11px;}
+  #gpsStatus{font-size:12px; color:#a8b6c8; line-height:1.5; white-space:pre-line;}
+  #gpsAddress{font-size:13.5px; color:var(--gold); font-weight:800; line-height:1.6; margin-top:6px; display:none;}
+  #gpsCoords{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:11px; color:#7d8da2; margin-top:5px;}
+  .quick{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .ql{display:flex; flex-direction:column; gap:5px; text-decoration:none; color:var(--text);
+    background:linear-gradient(180deg,#121a26,#0e141e); border:1px solid #243043; border-radius:14px; padding:13px 12px;}
+  .ql:active{background:#172334;}
+  .ql .qi{font-size:20px; line-height:1;}
+  .ql .qt{font-size:14px; font-weight:800;}
+  .ql .qs{font-size:11px; color:var(--muted); line-height:1.4;}
+  .ql.hot{border-color:rgba(255,215,106,.55); background:linear-gradient(180deg,rgba(255,215,106,.14),rgba(255,215,106,.05));}
+  .tip{font-size:11.5px; color:#7f8ea3; line-height:1.65; margin:8px 2px 0;}
+  .steps{font-size:12.5px; color:#b9c7d9; line-height:1.8;}
+  .steps b{color:var(--gold);}
+  .toast{position:fixed; left:50%; bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px);
+    background:rgba(8,12,18,.95); border:1px solid #2a374a; color:#e6eef8; padding:9px 15px; border-radius:10px;
+    font-size:12.5px; opacity:0; pointer-events:none; transition:all .2s; z-index:99; max-width:88vw; text-align:center;}
+  .toast.on{opacity:1; transform:translateX(-50%) translateY(0);}
+  .hidden{display:none !important;}
+  @media (max-width:360px){ .info-grid{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand"><span class="dot"></span>xQ <small>手机端</small></div>
+    <div class="head-tag" id="platformTag">检测设备中…</div>
+  </header>
+
+  <section class="card">
+    <div class="card-title"><span class="ico">📱</span>本机设备与网络<span class="right" id="onlineTag">在线</span></div>
+    <div class="info-grid">
+      <div class="info"><div class="k">设备 / 手机型号</div><div class="v" id="devModel">检测中…</div></div>
+      <div class="info"><div class="k">系统</div><div class="v" id="devOs">检测中…</div></div>
+      <div class="info"><div class="k">浏览器</div><div class="v" id="devBrowser">检测中…</div></div>
+      <div class="info"><div class="k">屏幕</div><div class="v" id="devScreen">—</div></div>
+      <div class="info"><div class="k">语言 / 时区</div><div class="v" id="devLocale">—</div></div>
+      <div class="info"><div class="k">网络 / 内存</div><div class="v" id="devNet">—</div></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><span class="ico">📍</span>当前出口 IP 与定位<span class="right" id="ipSource">IP 定位</span></div>
+    <div class="ip-line">
+      <span class="live" id="ipLive"></span>
+      <span id="ipText">检测中…</span>
+      <span id="ipLoc"></span>
+    </div>
+    <div id="ipNote"></div>
+
+    <div id="gpsBox">
+      <div id="gpsStatus">精准定位（街道 / 门牌号）：尚未获取。点下方按钮，浏览器会弹出位置权限，请点“允许”。</div>
+      <div id="gpsAddress"></div>
+      <div id="gpsCoords"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn gold" id="gpsBtn">获取精准定位</button>
+      <button class="btn ghost sm" id="copyBtn">复制全部信息</button>
+    </div>
+    <div class="tip">IP 只能定位到省 / 市 / 区县；街道和门牌号来自手机 GPS + 地图逆解析，必须允许定位权限，且地图收录了该门牌号才会显示，查不到会明确写“未收录”。</div>
+  </section>
+
+  <section class="card">
+    <div class="card-title"><span class="ico">🚀</span>点进去直接用<span class="right">先开代理再点 Temu / TikTok</span></div>
+    <div class="quick">
+      <a class="ql hot" href="https://zhiu1.github.io/" target="_blank" rel="noopener">
+        <span class="qi">⚡</span><span class="qt">xQ 检测</span><span class="qs">登录、选国家、一键导入</span>
+      </a>
+      <a class="ql" href="https://www.temu.com/" target="_blank" rel="noopener">
+        <span class="qi">🛒</span><span class="qt">Temu 美国站</span><span class="qs">需要美国代理</span>
+      </a>
+      <a class="ql" href="https://www.tiktok.com/foryou" target="_blank" rel="noopener">
+        <span class="qi">🎵</span><span class="qt">TikTok</span><span class="qs">需要美国代理</span>
+      </a>
+      <a class="ql" href="https://zhiu1.github.io/install.html" target="_blank" rel="noopener">
+        <span class="qi">📦</span><span class="qt">客户端安装</span><span class="qs">小火箭 / FlClash / 电脑客户端</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="card" id="homeCard">
+    <div class="card-title"><span class="ico">📌</span>装到手机桌面</div>
+    <div class="steps" id="homeSteps">iPhone 用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」，桌面就会出现 xQ 图标。</div>
+    <div class="btn-row" id="installRow" style="display:none;">
+      <button class="btn gold" id="installBtn">安装 xQ 到桌面</button>
+    </div>
+    <div class="tip">iPhone 需要 Safari；安卓用 Chrome / 系统浏览器打开。添加到主屏幕后，点桌面 xQ 图标就能直接打开本页。</div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const hasTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(ua);
+  const isWindows = /Windows NT/i.test(ua);
+  const isMac = /Macintosh|Mac OS X/i.test(ua) && !isIOS;
+  let deviceInfo = { model: '', os: '', browser: '', screen: '', locale: '', net: '', platformTag: '' };
+  let ipInfo = { ip: '', loc: '', note: '', country: '' };
+  let gpsInfo = { lat: null, lon: null, acc: null, address: '', coords: '' };
+  let deferredPrompt = null;
+
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+
+  function parseBrowser() {
+    if (/CriOS/i.test(ua)) return 'Chrome (iOS)';
+    if (/FxiOS/i.test(ua)) return 'Firefox (iOS)';
+    if (/EdgiOS/i.test(ua)) return 'Edge (iOS)';
+    if (/OPR\//.test(ua)) return 'Opera';
+    if (/Edg\//.test(ua)) return 'Edge';
+    if (/MicroMessenger/i.test(ua)) return '微信内置浏览器';
+    if (/Chrome\//.test(ua) && !/Edg\//.test(ua)) return 'Chrome';
+    if (/Safari\//.test(ua) && !/Chrome|CriOS|Android/.test(ua)) return 'Safari';
+    if (/Firefox\//.test(ua)) return 'Firefox';
+    return '浏览器';
+  }
+
+  function parseOs() {
+    if (isIOS) {
+      const m = ua.match(/OS (\d+)[._](\d+)(?:[._](\d+))?/) || ua.match(/OS (\d+)/);
+      return m ? 'iOS ' + m.slice(1).filter(Boolean).join('.') : 'iOS';
+    }
+    if (isAndroid) {
+      const m = ua.match(/Android\s+([\d.]+)/);
+      return m ? 'Android ' + m[1] : 'Android';
+    }
+    if (isWindows) {
+      const nt = ua.match(/Windows NT ([\d.]+)/);
+      const map = {'10.0':'Windows 10/11','6.3':'Windows 8.1','6.2':'Windows 8','6.1':'Windows 7'};
+      return map[nt && nt[1]] || 'Windows';
+    }
+    if (isMac) {
+      const m = ua.match(/Mac OS X ([\d_]+)/);
+      return 'macOS' + (m ? ' ' + m[1].replace(/_/g,'.') : '');
+    }
+    const m = ua.match(/(Linux|CrOS)[^;)]*/);
+    return m ? m[0] : (navigator.platform || '未知系统');
+  }
+
+  function parseAndroidModel() {
+    let m = ua.match(/Android\s+[\d.]+;\s*([^;)]+?)(?:\s+Build\/|\)|;)/);
+    let model = m ? m[1].trim() : '';
+    if (!model || ['K','wv','Mobile','Linux'].includes(model) || model.length < 2) model = 'Android 手机';
+    return model;
+  }
+
+  async function detectDevice() {
+    let model = isIOS ? (ua.includes('iPad') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad' : 'iPhone') : isAndroid ? parseAndroidModel() : isWindows ? 'Windows 电脑' : isMac ? 'Mac 电脑' : '未知设备';
+    let os = parseOs();
+    try {
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        const h = await navigator.userAgentData.getHighEntropyValues(['model','platform','platformVersion','uaFullVersion']);
+        if (isAndroid && h.model) model = h.model;
+        if (h.platform) {
+          if (h.platform === 'Android') os = 'Android' + (h.platformVersion ? ' ' + h.platformVersion.split('.')[0] : '');
+          if (h.platform === 'Windows') {
+            const pv = parseFloat(h.platformVersion || '0');
+            os = pv >= 13 ? 'Windows 11' : pv > 0 ? 'Windows 10' : 'Windows 10/11';
+          }
+        }
+      }
+    } catch (_) {}
+    if (isIOS) model = model + '（浏览器不提供具体型号）';
+    const browser = parseBrowser();
+    const screenText = `${screen.width}×${screen.height} · ${window.devicePixelRatio || 1}x`;
+    const localeText = `${navigator.language || '—'} · ${(Intl.DateTimeFormat().resolvedOptions().timeZone || '—')}`;
+    const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    const netParts = [];
+    if (conn && conn.effectiveType) netParts.push(conn.effectiveType.toUpperCase());
+    if (navigator.deviceMemory) netParts.push(navigator.deviceMemory + 'GB 内存');
+    if (navigator.hardwareConcurrency) netParts.push(navigator.hardwareConcurrency + ' 核');
+    deviceInfo = {
+      model, os, browser, screen: screenText, locale: localeText,
+      net: netParts.join(' · ') || '—',
+      platformTag: isIOS ? 'iOS 设备' : isAndroid ? 'Android 设备' : isWindows ? 'Windows 电脑' : isMac ? 'Mac 电脑' : '手机端'
+    };
+    $('devModel').textContent = model;
+    $('devOs').textContent = os;
+    $('devBrowser').textContent = browser;
+    $('devScreen').textContent = screenText;
+    $('devLocale').textContent = localeText;
+    $('devNet').textContent = deviceInfo.net;
+    $('platformTag').textContent = deviceInfo.platformTag;
+    if (isIOS) {
+      $('homeSteps').innerHTML = '1. 用 <b>Safari</b> 打开本页<br>2. 点底部中间的 <b>分享</b> 图标<br>3. 往下滑点 <b>添加到主屏幕</b> → 添加，桌面就有 xQ 图标';
+    } else if (isAndroid) {
+      $('homeSteps').innerHTML = '1. 用 <b>Chrome / 系统浏览器</b> 打开本页<br>2. 点右上角 <b>⋮</b> 菜单<br>3. 点 <b>添加到主屏幕 / 安装应用</b>，桌面就有 xQ 图标';
+    } else {
+      $('homeSteps').innerHTML = '电脑上直接使用 Windows 桌面版；手机上用 Safari / Chrome 打开本页，按提示添加到主屏幕。';
+    }
+  }
+
+  async function fetchJson(url, ms) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), ms || 9000);
+    try {
+      const r = await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } finally { clearTimeout(timer); }
+  }
+
+  function formatCN(d) {
+    const parts = [];
+    const provRaw = String(d.province || d.region || '').trim();
+    const cityRaw = String(d.city || '').trim();
+    const distRaw = String(d.district || d.county || '').trim();
+    const muni = ['北京','天津','上海','重庆'];
+    if (muni.includes(provRaw.replace(/市$/, ''))) {
+      parts.push(provRaw.replace(/市$/, '') + '市');
+    } else if (provRaw) {
+      const autos = {'内蒙古':'内蒙古自治区','广西':'广西壮族自治区','宁夏':'宁夏回族自治区','新疆':'新疆维吾尔自治区','西藏':'西藏自治区','香港':'香港特别行政区','澳门':'澳门特别行政区'};
+      parts.push(autos[provRaw] || (/[省市]$/.test(provRaw) ? provRaw : provRaw + '省'));
+      if (cityRaw) parts.push(/[州市盟]$/.test(cityRaw) ? cityRaw : cityRaw + '市');
+    } else if (cityRaw) parts.push(cityRaw);
+    if (distRaw) parts.push(distRaw);
+    return parts.join(' ');
+  }
+
+  async function loadIpLocation() {
+    $('ipText').textContent = '检测中…'; $('ipLoc').textContent = ''; $('ipNote').textContent = '';
+    $('ipLive').className = 'live';
+    let note = '';
+    try {
+      let ip = '', loc = null, isCN = false;
+      try {
+        const r = await fetchJson('https://ipwho.is/', 9000);
+        if (r && r.ip) {
+          ip = r.ip; isCN = r.country_code === 'CN';
+          loc = { country:r.country || '', province:r.region || '', city:r.city || '', district:'' };
+        }
+      } catch (_) {}
+      if (!ip) {
+        try { const r = await fetchJson('https://api64.ipify.org?format=json', 9000); ip = r.ip || ''; } catch (_) {}
+      }
+      if (ip) {
+        try {
+          const r = await fetchJson('https://app.ipdatacloud.com/v2/mcp_query?source=githup&ip=' + encodeURIComponent(ip), 9000);
+          if (r.code === 200 && r.data) {
+            const d = r.data;
+            isCN = d.country_code === 'CN';
+            loc = { country:d.country || (isCN ? '中国' : ''), province:d.province || '', city:d.city || '', district:d.district || '' };
+            if (!d.district && isCN) note = '（该 IP 的区县在 IP 库中暂无数据，已定位到市）';
+          }
+        } catch (_) {}
+      }
+      if (!ip) throw new Error('no ip');
+      const locText = loc ? (isCN ? formatCN(loc) : [loc.country, loc.province, loc.city, loc.district].filter(Boolean).join(' ')) : '';
+      ipInfo = { ip, loc: locText, note, country: isCN ? 'CN' : 'OVERSEA' };
+      $('ipText').textContent = ip;
+      $('ipLoc').textContent = locText ? '· ' + locText : '';
+      $('ipNote').textContent = note || (isCN ? '当前为国内网络' : '当前为海外出口');
+      $('ipLive').className = 'live ' + (isCN ? 'cn' : 'oversea');
+      $('ipSource').textContent = isCN ? '国内 IP' : '海外 IP';
+    } catch (e) {
+      $('ipText').textContent = '获取失败';
+      $('ipNote').textContent = '请检查网络后刷新页面';
+      $('ipLive').className = 'live';
+    }
+  }
+
+  async function reverseGeocode(lat, lon) {
+    try {
+      const j = await fetchJson(`https://photon.komoot.io/reverse?lat=${lat}&lon=${lon}`, 10000);
+      const f = (j.features && j.features[0] && j.features[0].properties) || null;
+      if (f) {
+        return {
+          country: f.country || '', state: f.state || '', city: f.city || '', county: f.county || '',
+          district: f.district || '', street: f.street || '', housenumber: f.housenumber || '',
+          name: f.name || '', postcode: f.postcode || ''
+        };
+      }
+    } catch (_) {}
+    try {
+      const j = await fetchJson(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh`, 9000);
+      return {
+        country: j.countryName || '', state: j.principalSubdivision || '', city: j.city || '',
+        county: '', district: j.locality || '', street: '', housenumber: '', name: '', postcode: j.postcode || ''
+      };
+    } catch (_) { return null; }
+  }
+
+  function buildAddress(a) {
+    if (!a) return '';
+    const parts = [];
+    [a.state, a.city, a.county, a.district, a.street].forEach(x => {
+      if (x && !parts.includes(x)) parts.push(x);
+    });
+    if (a.housenumber && a.street) parts.push(a.housenumber + '号');
+    if (a.name && !parts.includes(a.name)) parts.push(a.name);
+    return parts.join(' ');
+  }
+
+  function requestGps() {
+    if (!navigator.geolocation) {
+      $('gpsStatus').textContent = '这个浏览器不支持定位，请换 Safari / Chrome 打开。';
+      return;
+    }
+    $('gpsBtn').disabled = true;
+    $('gpsBtn').textContent = '定位中…';
+    $('gpsStatus').textContent = '正在请求位置权限，弹窗请点“允许”…';
+    $('gpsAddress').style.display = 'none';
+    $('gpsCoords').textContent = '';
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const lat = +pos.coords.latitude.toFixed(6);
+      const lon = +pos.coords.longitude.toFixed(6);
+      const acc = Math.round(pos.coords.accuracy || 0);
+      gpsInfo = { lat, lon, acc, address: '', coords: '' };
+      $('gpsStatus').textContent = '已拿到 GPS 坐标，正在解析街道和门牌号…';
+      $('gpsCoords').textContent = `纬度 ${lat} · 经度 ${lon} · 精度约 ±${acc} 米`;
+      const addr = await reverseGeocode(lat, lon);
+      const text = buildAddress(addr);
+      gpsInfo.address = text;
+      gpsInfo.coords = `${lat}, ${lon}（±${acc}m）`;
+      if (text) {
+        $('gpsAddress').textContent = '精准地址：' + text;
+        $('gpsAddress').style.display = 'block';
+        const missing = !addr.housenumber;
+        $('gpsStatus').textContent = '定位成功。' + (missing ? '（该位置地图未收录门牌号）' : '');
+      } else {
+        $('gpsStatus').textContent = '已获取 GPS 坐标，但地图没有返回街道地址。';
+      }
+      $('gpsBtn').disabled = false;
+      $('gpsBtn').textContent = '重新定位';
+    }, (err) => {
+      $('gpsBtn').disabled = false;
+      $('gpsBtn').textContent = '重新获取定位';
+      if (err.code === 1) {
+        $('gpsStatus').textContent = '定位权限被拒绝了。请点地址栏左侧图标 → 位置权限 → 允许，然后点“重新获取定位”。\niPhone：设置 → 隐私与安全性 → 定位服务 → 开启，并允许 Safari 使用位置。';
+      } else if (err.code === 2) {
+        $('gpsStatus').textContent = '暂时拿不到位置（GPS 信号弱或系统定位服务关闭）。请到室外/窗边重试，并确认系统定位已开启。';
+      } else {
+        $('gpsStatus').textContent = '定位超时，请点“重新获取定位”再试一次。';
+      }
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+  }
+
+  function buildCopyText() {
+    const lines = [
+      '【xQ 设备与定位】',
+      '设备：' + deviceInfo.model,
+      '系统：' + deviceInfo.os,
+      '浏览器：' + deviceInfo.browser,
+      '屏幕：' + deviceInfo.screen,
+      '当前出口 IP：' + (ipInfo.ip || '未获取'),
+      'IP 定位：' + (ipInfo.loc || '未获取') + (ipInfo.note ? ' ' + ipInfo.note : ''),
+    ];
+    if (gpsInfo.address || gpsInfo.coords) {
+      lines.push('精准定位：' + (gpsInfo.address || '地图未返回街道地址'));
+      lines.push('经纬度：' + gpsInfo.coords);
+    } else {
+      lines.push('精准定位：未获取（需要允许位置权限）');
+    }
+    return lines.join('\n');
+  }
+
+  $('gpsBtn').addEventListener('click', requestGps);
+  $('copyBtn').addEventListener('click', async () => {
+    const text = buildCopyText();
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('已复制设备与定位信息');
+    } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); toast('已复制设备与定位信息'); }
+      catch (__) { toast('复制失败，请长按选择文字'); }
+      ta.remove();
+    }
+  });
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferredPrompt = e;
+    $('installRow').style.display = 'flex';
+  });
+  $('installBtn').addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    $('installRow').style.display = 'none';
+  });
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+  detectDevice();
+  loadIpLocation();
+  window.xqRefreshIp = loadIpLocation;
+</script>
+</body>
+</html>
