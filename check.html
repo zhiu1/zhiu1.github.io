@@ -148,6 +148,11 @@
   .field label{display:block;font-size:10.5px;color:rgba(255,255,255,.55);margin:0 0 5px}
   .field input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:14px;outline:none}
   .field input:focus{border-color:rgba(255,215,106,.6)}
+  .pass-wrap{position:relative}
+  .pass-wrap input{padding-right:42px}
+  .pass-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;color:rgba(255,255,255,.58)}
+  .pass-eye:active{color:#ffd76a}
+  .pass-eye svg{width:19px;height:19px;display:block}
   .form-msg{font-size:11px;line-height:1.5;min-height:17px;margin:7px 2px 0;color:#ffb8a0}
   .form-msg.ok{color:#9df7d8}
   .gate{position:fixed;inset:0;z-index:70;overflow:auto;padding:calc(22px + env(safe-area-inset-top)) 16px 28px;background:rgba(4,7,4,.86);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -237,7 +242,7 @@
         <p class="gate-sub">新用户注册即送 7 天免费体验，登录后 10 个国家配置一键导入</p>
         <div class="tabs"><button class="tab on" id="tabLogin" type="button">登录</button><button class="tab" id="tabRegister" type="button">注册账号</button></div>
         <div class="field"><label>账号（3-20 位字母/数字/下划线）</label><input id="authUser" autocomplete="username" placeholder="请输入账号" maxlength="20"></div>
-        <div class="field"><label>密码（6-64 位）</label><input id="authPass" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"></div>
+        <div class="field"><label>密码（6-64 位）</label><div class="pass-wrap"><input id="authPass" type="password" autocomplete="current-password" placeholder="请输入密码" maxlength="64"><button class="pass-eye" id="authEye" type="button" aria-label="显示密码" aria-pressed="false"><svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/></svg></button></div></div>
         <button id="authSubmit" type="button">登录</button>
         <div class="form-msg" id="authMsg"></div>
       </div>
@@ -1049,6 +1054,15 @@
   $('tabRegister').addEventListener('click',function(){setAuthMode('register');});
   $('authSubmit').addEventListener('click',doAuth);
   $('authPass').addEventListener('keydown',function(e){if(e.key==='Enter')doAuth();});
+  $('authEye').addEventListener('click',function(){
+    var p=$('authPass'),show=p.type==='password';
+    p.type=show?'text':'password';
+    this.setAttribute('aria-label',show?'隐藏密码':'显示密码');
+    this.setAttribute('aria-pressed',show?'true':'false');
+    this.style.color=show?'#ffd76a':'rgba(255,255,255,.58)';
+    $('eyeIcon').innerHTML=show?'<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/><path d="M3 3l18 18"/>':'<path d="M1.5 12s3.8-7 10.5-7 10.5 7 10.5 7-3.8 7-10.5 7S1.5 12 1.5 12Z"/><circle cx="12" cy="12" r="3.2"/>';
+    try{p.focus();var v=p.value;p.setSelectionRange(v.length,v.length);}catch(e){}
+  });
   $('authUser').addEventListener('keydown',function(e){if(e.key==='Enter')$('authPass').focus();});
   $('activateBtn').addEventListener('click',function(){
     var code=$('codeInput').value.trim();$('actMsg').className='form-msg';$('actMsg').textContent='';
