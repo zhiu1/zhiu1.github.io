@@ -339,6 +339,8 @@
   try{var savedClient=localStorage.getItem('xq_ios_client');if(savedClient==='shadowrocket'||savedClient==='karing')iosClient=savedClient;}catch(e){}
   var pendingIos=null;
   try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos={cc:pios.cc,node:pios.node||'',client:pios.client||(pios.node?'shadowrocket':'karing'),stage:pios.stage||'import',ts:pios.ts};}catch(e){}
+  var pendingClash=null;
+  try{var pcl=JSON.parse(sessionStorage.getItem('xq_clash_pending')||'null');if(pcl&&pcl.cc&&pcl.ts&&Date.now()-pcl.ts<20*60*1000)pendingClash={cc:pcl.cc,stage:pcl.stage||'import',ts:pcl.ts};}catch(e){}
 
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -618,18 +620,22 @@
 
   function renderPlatformHint(){
     var el=$('platformHint');
-    if(isIOS)el.innerHTML='iPhone 新手：先选 Karing（免费）→ 点绿色「一键配置并开启」；到 Karing 点右上角「添加」，再回本页点一次开启就行。';
-    else if(isAndroid)el.innerHTML='安卓：先装 FlClash，回这里选国家 → 一键导入配置，再用网页开关一键开始/停止。';
-    else el.innerHTML='电脑：先装 FlClash，选国家 → 一键导入配置；开关请在 FlClash 托盘里开启系统代理。';
+    if(isIOS)el.innerHTML='iPhone 新手：选 Karing（免费）→ 点绿色「一键配置并开启」，到 Karing 点右上角「添加」，再回本页点一次就行。';
+    else if(isAndroid)el.innerHTML='安卓新手：点绿色「一键配置并开启」→ 到 FlClash 点保存 → 回本页再点一次开启。';
+    else el.innerHTML='电脑新手：点绿色「一键导入配置」→ 到 FlClash 点保存并打开「系统代理 / TUN」→ 回本页自动检测。';
   }
 
   function savePendingIos(p){
     pendingIos=p;
     try{if(p)sessionStorage.setItem('xq_ios_pending',JSON.stringify(p));else sessionStorage.removeItem('xq_ios_pending');}catch(e){}
   }
+  function savePendingClash(p){
+    pendingClash=p;
+    try{if(p)sessionStorage.setItem('xq_clash_pending',JSON.stringify(p));else sessionStorage.removeItem('xq_clash_pending');}catch(e){}
+  }
   function renderClientPick(){
     var pick=$('iosClientPick'),wrap=$('iosClientWrap'),gbtn=$('guideOpen');if(!pick)return;
-    pick.hidden=!isIOS;if(wrap)wrap.hidden=!isIOS;if(gbtn)gbtn.hidden=!isIOS;
+    pick.hidden=!isIOS;if(wrap)wrap.hidden=!isIOS;if(gbtn)gbtn.hidden=false;
     if(!isIOS)return;
     pick.querySelectorAll('button').forEach(function(b){
       var on=b.getAttribute('data-client')===iosClient;
@@ -645,35 +651,60 @@
     return step.stage==='connect'?'connect':'import';
   }
 
+  function clashStage(){
+    if(!pendingClash||pendingClash.cc!==selected||Date.now()-pendingClash.ts>20*60*1000)return 'start';
+    return pendingClash.stage==='connect'?'connect':'import';
+  }
+
   function renderIosStep(){
     var btn=$('importBtn'),box=$('iosStep');
-    var st=iosStage();
-    if(st==='shadow-add'){
-      btn.classList.add('next-step');
-      btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
-      box.hidden=false;
-      box.innerHTML='<b>下一步：</b>配置已导入小火箭。回到本页点上面绿色按钮，会自动选中 <b>'+esc(pendingIos.node)+'</b>；如果 VPN 还没开，回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
-    }else if(st==='shadow-done'){
-      btn.classList.add('next-step');
-      btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
-      box.hidden=false;
-      box.innerHTML='点上面绿色按钮会自动切到 <b>'+esc(pendingIos.node)+'</b>；切完回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
-    }else if(st==='import'){
-      btn.classList.add('next-step');
-      btn.textContent='② 我已点“添加”，回本页一键开启';
-      box.hidden=false;
-      box.innerHTML='<b>还差两步：</b>① 在 Karing 右上角点「添加」→ 提示成功后点「好的」；② 回到本页点上面绿色按钮，会自动连接。<br>若 Karing 没选中 xQ 配置：打开「我的配置」点一下 xQ-'+esc((pendingIos&&pendingIos.cc||selected).toUpperCase())+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
-    }else if(st==='connect'){
-      btn.classList.add('next-step');
-      btn.textContent='③ 还没成功？一键重新连接并检测';
-      box.hidden=false;
-      box.innerHTML='<b>正在开启：</b>点上面绿色按钮会调起 Karing 连接，并自动检测。<br>如果 Karing 没连上：打开 Karing → 我的配置 → 点 xQ 配置 → 点底部盾牌开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
+    if(isIOS){
+      var st=iosStage();
+      if(st==='shadow-add'){
+        btn.classList.add('next-step');
+        btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
+        box.hidden=false;
+        box.innerHTML='<b>下一步：</b>配置已导入小火箭。回到本页点上面绿色按钮，会自动选中 <b>'+esc(pendingIos.node)+'</b>；如果 VPN 还没开，回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }else if(st==='shadow-done'){
+        btn.classList.add('next-step');
+        btn.textContent='② 自动选中 '+pendingIos.node+' 并连接';
+        box.hidden=false;
+        box.innerHTML='点上面绿色按钮会自动切到 <b>'+esc(pendingIos.node)+'</b>；切完回本页点一下网络开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }else if(st==='import'){
+        btn.classList.add('next-step');
+        btn.textContent='② 我已点“添加”，回本页一键开启';
+        box.hidden=false;
+        box.innerHTML='<b>还差两步：</b>① 在 Karing 右上角点「添加」→ 提示成功后点「好的」；② 回到本页点上面绿色按钮，会自动连接。<br>若 Karing 没选中 xQ 配置：打开「我的配置」点一下 xQ-'+esc((pendingIos&&pendingIos.cc||selected).toUpperCase())+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
+      }else if(st==='connect'){
+        btn.classList.add('next-step');
+        btn.textContent='③ 还没成功？一键重新连接并检测';
+        box.hidden=false;
+        box.innerHTML='<b>正在开启：</b>点上面绿色按钮会调起 Karing 连接，并自动检测。<br>如果 Karing 没连上：打开 Karing → 我的配置 → 点 xQ 配置 → 点底部盾牌开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }else{
+        btn.classList.remove('next-step');
+        btn.textContent='🚀 一键配置并开启（新手推荐）';
+        box.hidden=true;box.innerHTML='';
+      }
+      var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();renderGuide();openKaringImport();});
     }else{
-      btn.classList.remove('next-step');
-      btn.textContent=isIOS?'🚀 一键配置并开启（新手推荐）':'⚡ 一键配置所选国家';
-      box.hidden=true;box.innerHTML='';
+      var cs=clashStage(),cc=(pendingClash&&pendingClash.cc||selected).toUpperCase();
+      if(cs==='import'){
+        btn.classList.add('next-step');
+        btn.textContent=isDesktop?'② 我已在 FlClash 保存，下一步':'② 我已点保存，回本页一键开启';
+        box.hidden=false;
+        box.innerHTML=isDesktop?'<b>下一步：</b>点上面绿色按钮看最后一步；然后打开 FlClash → 配置 → 点 <b>xQ-'+esc(cc)+'</b> → 打开「系统代理 / TUN」。 <a href="#" id="iosReimport">重新打开导入页</a>':'<b>还差两步：</b>① 在 FlClash 点「保存 / 添加」；② 回到本页点上面绿色按钮，会调起 FlClash 开启。<br>若 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 xQ-'+esc(cc)+'。 <a href="#" id="iosReimport">重新打开导入页</a>';
+      }else if(cs==='connect'){
+        btn.classList.add('next-step');
+        btn.textContent=isDesktop?'③ 我已知晓，自动检测':'③ 还没成功？一键重新连接并检测';
+        box.hidden=false;
+        box.innerHTML=isDesktop?'<b>电脑端最后一步：</b>打开 FlClash → 配置 → 点 xQ 配置 → 打开「系统代理 / TUN」，再回本页刷新。浏览器不能替 FlClash 点这个开关。 <a href="#" id="iosReimport">重新导入配置</a>':'<b>正在开启：</b>点上面绿色按钮会调起 FlClash 连接，并自动检测。<br>如果没连上：打开 FlClash → 配置 → 点 xQ 配置 → 点连接开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }else{
+        btn.classList.remove('next-step');
+        btn.textContent=isAndroid?'🚀 一键配置并开启（FlClash）':'🚀 一键导入配置（FlClash）';
+        box.hidden=true;box.innerHTML='';
+      }
+      var r2=$('iosReimport');if(r2)r2.addEventListener('click',function(e){e.preventDefault();savePendingClash(null);renderIosStep();renderGuide();openClashImport();});
     }
-    var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();renderGuide();openKaringImport();});
     renderGuide();
   }
 
@@ -760,6 +791,35 @@
     setTimeout(function(){if(!document.hidden&&me&&me.active&&!checking)check();},5200);
   }
 
+  function openClashImport(){
+    if(!me||!me.active){showGate('activate');renderActivate();return;}
+    var cc=selected,t=countryOf(cc),url=subUrl(cc,'clash');
+    savePendingClash({cc:cc,stage:'import',ts:Date.now()});
+    renderIosStep();
+    if($('guideModal').hidden){renderGuide();$('guideModal').hidden=false;document.body.style.overflow='hidden';try{localStorage.setItem('xq_guide_seen','1');}catch(e){}}
+    location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+    toast(isDesktop?'已打开 FlClash：点「保存 / 添加」配置':'已打开 FlClash：点「保存」，成功后回本页',4200);
+    setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
+  }
+
+  function connectClash(){
+    if(!me||!me.active){showGate('activate');renderActivate();return;}
+    var cc=selected,t=countryOf(cc);
+    savePendingClash({cc:cc,stage:'connect',ts:Date.now()});
+    renderIosStep();
+    if(isDesktop){
+      toast('电脑端请在 FlClash 里打开「系统代理 / TUN」开关',4200);
+      setTimeout(function(){if(!document.hidden&&me&&me.active)check();},1800);
+      setTimeout(function(){if(!document.hidden&&me&&me.active&&!checking)check();},4200);
+      return;
+    }
+    var fb=encodeURIComponent(location.href);
+    location.href='intent://start#Intent;scheme=clash;package=com.follow.clash;action=com.follow.clash.action.START;S.browser_fallback_url='+fb+';end';
+    toast('正在调起 FlClash 开启 '+t.name+'…',3600);
+    setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
+    setTimeout(function(){if(!document.hidden&&me&&me.active&&!checking)check();},5200);
+  }
+
   function importSelected(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
     var cc=selected,fmt=(isIOS&&iosClient==='shadowrocket')?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
@@ -787,13 +847,20 @@
       openKaringImport();
       return;
     }else if(isAndroid||isDesktop){
-      location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起 FlClash · 自动导入 '+t.name+' 配置');
+      if(clashStage()==='start'){
+        openClashImport();
+      }else if(isDesktop){
+        openGuide();
+      }else{
+        connectClash();
+      }
+      return;
     }
     setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
   }
 
   function guideState(){
+    if(!isIOS){var cs=clashStage();if(vpnOn&&cs!=='start')return 'done';return cs;}
     if(iosClient==='shadowrocket'){
       if(pendingIos&&pendingIos.cc===selected&&pendingIos.client==='shadowrocket')return vpnOn?'done':'connect';
       return 'start';
@@ -805,20 +872,32 @@
 
   function renderGuide(){
     var box=$('guideSteps');if(!box)return;
-    var st=guideState(),isSR=iosClient==='shadowrocket';
+    var st=guideState(),isSR=isIOS&&iosClient==='shadowrocket',cc=selected.toUpperCase(),cn=esc(countryOf(selected).name);
     var cur=(st==='done')?3:(st==='import')?2:(st==='connect')?3:1;
     var steps=[];
     if(isSR){
       steps=[
         {n:1,t:'点绿色按钮，自动打开小火箭导入',p:'回到本页点下面的按钮，小火箭会弹出导入确认，点<b>「允许」/「添加」</b>即可，不用自己复制网址。'},
-        {n:2,t:'回本页再点一次，自动选中 xQ 节点',p:'回到本页点绿色按钮，会自动选中 <b>xQ-'+selected.toUpperCase()+'</b> 节点；如果 VPN 还没开，回本页点一下「网络开关」。'},
-        {n:3,t:'等自动检测，显示目标国家就成功',p:'连接后本页会自动检测出口地区，显示 <b>'+esc(countryOf(selected).name)+' '+selected.toUpperCase()+'</b> 就说明开启成功。'}
+        {n:2,t:'回本页再点一次，自动选中 xQ 节点',p:'回到本页点绿色按钮，会自动选中 <b>xQ-'+cc+'</b> 节点；如果 VPN 还没开，回本页点一下「网络开关」。'},
+        {n:3,t:'等自动检测，显示目标国家就成功',p:'连接后本页会自动检测出口地区，显示 <b>'+cn+' '+cc+'</b> 就说明开启成功。'}
+      ];
+    }else if(isIOS){
+      steps=[
+        {n:1,t:'点绿色按钮，自动填好 Karing 订阅',p:'点下面按钮会自动跳到 Karing，并已经把节点地址填好。<b>你只需要点 Karing 右上角的「添加」→「好的」</b>，不用自己复制粘贴。'},
+        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 页面点绿色按钮，会调起 Karing 连接。如果 Karing 当前配置不是 xQ：点<b>「我的配置」→ 点一下 xQ-'+cc+'</b>；再点底部盾牌开关，<b>允许添加 VPN</b>。'},
+        {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+cn+' '+cc+'</b> 就成功了。以后每次只需打开网页点「网络开关」。'}
+      ];
+    }else if(isAndroid){
+      steps=[
+        {n:1,t:'点绿色按钮，自动打开 FlClash 导入',p:'点下面按钮会自动跳到 FlClash，并把节点地址填好。只需点 <b>「保存 / 添加」</b> 确认，不用自己复制粘贴。'},
+        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 点绿色按钮，会自动调起 FlClash 开启；第一次弹 VPN 授权点<b>「允许」</b>。如果 FlClash 没选中配置：打开 FlClash → 配置 → 点一下 <b>xQ-'+cc+'</b>。'},
+        {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+cn+' '+cc+'</b> 就成功。以后每次只需打开网页点「网络开关」。'}
       ];
     }else{
       steps=[
-        {n:1,t:'点绿色按钮，自动填好 Karing 订阅',p:'点下面按钮会自动跳到 Karing，并已经把节点地址填好。<b>你只需要点 Karing 右上角的「添加」→「好的」</b>，不用自己复制粘贴。'},
-        {n:2,t:'回到本页，再点一次「一键开启」',p:'回到 xQ 页面点绿色按钮，会调起 Karing 连接。如果 Karing 当前配置不是 xQ：点<b>「我的配置」→ 点一下 xQ-'+selected.toUpperCase()+'</b>；再点底部盾牌开关，<b>允许添加 VPN</b>。'},
-        {n:3,t:'自动检测成功，直接打开目标网站',p:'连接后本页会自动检测出口，显示 <b>'+esc(countryOf(selected).name)+' '+selected.toUpperCase()+'</b> 就成功了。以后每次只需打开网页点「网络开关」。'}
+        {n:1,t:'点绿色按钮，自动打开 FlClash 导入',p:'点下面按钮会调起 FlClash 并填好节点地址，点 <b>「保存 / 添加」</b> 确认即可。'},
+        {n:2,t:'打开 FlClash，打开「系统代理 / TUN」',p:'打开 FlClash → <b>配置</b> → 点 <b>xQ-'+cc+'</b> → 打开<b>「系统代理 / TUN」</b>开关。电脑浏览器不能替 FlClash 点这个开关，这是系统安全限制。'},
+        {n:3,t:'回本页自动检测，显示目标国家即成功',p:'保持 FlClash 开着，回到本页会自动检测；显示 <b>'+cn+' '+cc+'</b> 就成功了。以后打开网页点一下网络开关即可。'}
       ];
     }
     box.innerHTML=steps.map(function(it){
@@ -829,21 +908,62 @@
     if(isSR){
       main.textContent=st==='start'?'🚀 打开小火箭导入 xQ 配置':'② 回本页选中节点并连接';
       $('guideSummary').innerHTML='<b>3 步搞定：</b>导入配置 → 选中节点 → 自动检测成功。';
-    }else if(st==='start'){
-      main.textContent='🚀 打开 Karing 一键导入配置';
-      $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 Karing 添加配置 → 回本页一键开启 → 自动检测成功。';
-    }else if(st==='import'){
-      main.textContent='② 我已点“添加”，回本页一键开启';
-      $('guideSummary').innerHTML='<b>现在做第 2 步：</b>在 Karing 右上角点「添加」；成功后回到本页点下面绿色按钮。';
-    }else if(st==='connect'){
-      main.textContent='③ 自动连接并检测';
-      $('guideSummary').innerHTML='<b>马上开启：</b>点下面按钮调起 Karing 连接；如果没连上，打开 Karing「我的配置」选 xQ 后点底部盾牌。';
+    }else if(isIOS){
+      if(st==='start'){
+        main.textContent='🚀 打开 Karing 一键导入配置';
+        $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 Karing 添加配置 → 回本页一键开启 → 自动检测成功。';
+      }else if(st==='import'){
+        main.textContent='② 我已点“添加”，回本页一键开启';
+        $('guideSummary').innerHTML='<b>现在做第 2 步：</b>在 Karing 右上角点「添加」；成功后回到本页点下面绿色按钮。';
+      }else if(st==='connect'){
+        main.textContent='③ 自动连接并检测';
+        $('guideSummary').innerHTML='<b>马上开启：</b>点下面按钮调起 Karing 连接；如果没连上，打开 Karing「我的配置」选 xQ 后点底部盾牌。';
+      }else{
+        main.textContent='✅ 已检测成功，重新检测一次';
+        $('guideSummary').innerHTML='<b>已经开启：</b>如果出口地区显示目标国家，就可以直接用了。';
+      }
+    }else if(isAndroid){
+      if(st==='start'){
+        main.textContent='🚀 打开 FlClash 一键导入配置';
+        $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 FlClash 保存配置 → 回本页一键开启 → 自动检测成功。';
+      }else if(st==='import'){
+        main.textContent='② 我已点保存，回本页一键开启';
+        $('guideSummary').innerHTML='<b>现在做第 2 步：</b>在 FlClash 点「保存 / 添加」；回到本页点下面绿色按钮自动开启。';
+      }else if(st==='connect'){
+        main.textContent='③ 自动连接并检测';
+        $('guideSummary').innerHTML='<b>马上开启：</b>点下面按钮调起 FlClash；如果没连上，打开 FlClash 配置页选中 xQ 后点连接。';
+      }else{
+        main.textContent='✅ 已检测成功，重新检测一次';
+        $('guideSummary').innerHTML='<b>已经开启：</b>如果出口地区显示目标国家，就可以直接用了。';
+      }
     }else{
-      main.textContent='✅ 已检测成功，重新检测一次';
-      $('guideSummary').innerHTML='<b>已经开启：</b>如果出口地区显示目标国家，就可以直接用了。';
+      if(st==='start'){
+        main.textContent='🚀 打开 FlClash 一键导入配置';
+        $('guideSummary').innerHTML='<b>3 步搞定：</b>打开 FlClash 保存配置 → 打开系统代理 → 回本页检测成功。';
+      }else if(st==='import'){
+        main.textContent='② 我已在 FlClash 保存，看下一步';
+        $('guideSummary').innerHTML='<b>现在做第 2 步：</b>打开 FlClash → 配置 → 点 xQ-'+cc+' → 打开「系统代理 / TUN」开关。';
+      }else if(st==='connect'){
+        main.textContent='③ 我已知晓，重新自动检测';
+        $('guideSummary').innerHTML='<b>最后一步：</b>在 FlClash 打开「系统代理 / TUN」后，回到本页点下面按钮检测；显示 '+cn+' '+cc+' 就成功。';
+      }else{
+        main.textContent='✅ 已检测成功，重新检测一次';
+        $('guideSummary').innerHTML='<b>已经开启：</b>如果出口地区显示目标国家，就可以直接用了。';
+      }
     }
     $('guideReimport').hidden=isSR;
-    $('guideInstall').textContent=isSR?'还没装小火箭？点这里看安装教程':'还没装 Karing？点这里看安装教程（免费）';
+    $('guideReimport').textContent=isSR?'重新导入小火箭配置':(isIOS?'重新打开 Karing 导入配置':'重新打开 FlClash 导入配置');
+    $('guideInstall').textContent=isSR?'还没装小火箭？点这里看安装教程':'还没装 '+(isIOS?'Karing':'FlClash')+'？点这里看安装教程（免费）';
+    var note=$('guideNote');
+    if(isIOS&&!isSR){
+      note.innerHTML='<b>如果 Karing 里没有自动选中 xQ：</b>打开 Karing → 点「我的配置」→ 点一下 xQ 配置 → 回本页点绿色按钮。若 Karing 打不开导入页：左上角齿轮 → 系统 Scheme 调用 → 打开 karing 和 clash。';
+    }else if(isSR){
+      note.innerHTML='<b>如果小火箭没有弹出导入：</b>回到本页点下面按钮重试；并确认已安装 Shadowrocket。';
+    }else if(isAndroid){
+      note.innerHTML='<b>如果 FlClash 没弹出导入页：</b>先确认已安装 FlClash，再回本页点绿色按钮；如果没看到 xQ 配置，打开 FlClash 的「配置」页点一下 xQ 配置。';
+    }else{
+      note.innerHTML='<b>电脑端说明：</b>浏览器只能帮你自动导入 FlClash 配置，不能直接点 FlClash 的「系统代理 / TUN」开关；最后一步需在 FlClash 里手动打开一次。';
+    }
   }
 
   function openGuide(){
@@ -856,8 +976,15 @@
     if(switching||checking||!me||!me.active)return;
     var turningOff=vpnOn;
     if(isDesktop){
-      showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键配置所选国家」即可自动更新配置。');
+      if(clashStage()==='start'){openGuide();return;}
+      showTip('电脑版开关','Windows / Mac 浏览器不能直接控制系统代理。<br><br>请在 FlClash 里打开「系统代理 / TUN」开关；切换国家时回到本页点「一键导入配置」即可自动更新配置。');
       return;
+    }
+    if(isAndroid&&!turningOff){
+      var cst=clashStage();
+      if(cst==='start'){openClashImport();return;}
+      if(cst==='import'){connectClash();closeGuide();return;}
+      if(cst==='connect'){connectClash();return;}
     }
     if(isIOS&&iosClient==='karing'&&!turningOff){
       var st=iosStage();
@@ -894,7 +1021,7 @@
   }
 
   function maybeAutoGuide(){
-    if(!isIOS||!me||!me.active||iosClient!=='karing')return;
+    if(!me||!me.active)return;
     var seen='';try{seen=localStorage.getItem('xq_guide_seen')||'';}catch(e){}
     if(seen)return;
     if(!$('gate').hidden)return;
@@ -955,17 +1082,32 @@
   $('guideBackdrop').addEventListener('click',closeGuide);
   $('guideMainBtn').addEventListener('click',function(){
     var st=guideState();
-    if(iosClient==='shadowrocket'){
-      if(st==='start'){importSelected();renderGuide();}
-      else{closeGuide();importSelected();}
+    if(isIOS){
+      if(iosClient==='shadowrocket'){
+        if(st==='start'){importSelected();renderGuide();}
+        else{closeGuide();importSelected();}
+        return;
+      }
+      if(st==='start'){openKaringImport();renderGuide();}
+      else if(st==='import'){connectKaring();closeGuide();}
+      else{connectKaring();closeGuide();}
       return;
     }
-    if(st==='start'){openKaringImport();renderGuide();}
-    else if(st==='import'){connectKaring();closeGuide();}
-    else{connectKaring();closeGuide();}
+    if(isDesktop){
+      if(st==='start'){openClashImport();renderGuide();}
+      else if(st==='import'){connectClash();renderGuide();}
+      else{lastCheck=0;check();renderGuide();}
+      return;
+    }
+    if(st==='start'){openClashImport();renderGuide();}
+    else if(st==='import'){connectClash();closeGuide();}
+    else{connectClash();closeGuide();}
   });
-  $('guideReimport').addEventListener('click',function(){savePendingIos(null);renderIosStep();openKaringImport();renderGuide();});
-  $('guideInstall').addEventListener('click',function(e){e.preventDefault();closeGuide();$('installFrame').src='install.html?embed=1';$('installModal').hidden=false;document.body.style.overflow='hidden';});
+  $('guideReimport').addEventListener('click',function(){
+    if(isIOS){savePendingIos(null);renderIosStep();if(iosClient==='shadowrocket'){importSelected();renderGuide();}else{openKaringImport();renderGuide();}}
+    else{savePendingClash(null);renderIosStep();openClashImport();renderGuide();}
+  });
+  $('guideInstall').addEventListener('click',function(e){e.preventDefault();closeGuide();$('installFrame').src='install.html?embed=1&from='+(isIOS?'ios':isAndroid?'android':'pc');$('installModal').hidden=false;document.body.style.overflow='hidden';});
   $('copyBtn').addEventListener('click',function(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
     var url=subUrl(selected,(isIOS&&iosClient==='shadowrocket')?'sr':'clash');

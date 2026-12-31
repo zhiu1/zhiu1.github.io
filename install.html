@@ -38,13 +38,14 @@
 </head>
 <body>
 <div class="head"><div class="logo">xQ</div><div><h1>安装客户端 · 10 国一键配置</h1><p>新用户注册送 7 天免费体验 · 先下载客户端，再回主页选国家一键导入</p></div></div>
-<div class="note">不用手动复制节点：装好下面客户端后，回到 xQ 主页选择国家，点「⚡ 一键导入所选国家配置」会自动导入；再用主页开关连接。</div>
+<div class="note">不用手动复制节点：装好客户端后，回到 xQ 主页点绿色一键按钮会自动导入；iPhone / 安卓回到本页再点一次就能开启，电脑在 FlClash 里打开「系统代理 / TUN」。</div>
 
 <div class="platform-card" data-platform="android">
   <div class="p-head"><div class="p-icon">🤖</div><div><div class="p-title">安卓手机</div><div class="p-sub">FlClash · 免费开源</div></div><span class="cur">当前设备</span></div>
-  <p class="desc">下载安装 FlClash → 回到 xQ 主页选国家 → 点「⚡ 一键导入所选国家配置」→ 用主页开关一键开始/停止。</p>
+  <p class="desc"><b>先点下面按钮下载安装 FlClash；装好后回到 xQ 主页，点一下「🚀 一键配置并开启」，后面照着页面 3 步提示点就行。</b></p>
   <div class="btn-row"><a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-android-arm64.apk" target="_blank" rel="noopener">下载 Android APK</a><a class="btn ghost" href="https://github.com/concord-net/FlClash/releases/latest" target="_blank" rel="noopener">其他版本</a></div>
   <div class="tip">大多数安卓手机用 arm64 版；安装提示未知来源时选择允许。首次打开 FlClash 请允许 VPN 权限。</div>
+  <div class="steps"><ol><li><b>下载安装：</b>点上面「下载 Android APK」，装好 FlClash 后回到 xQ 网页（不用登录 FlClash）。</li><li><b>第 1 步：</b>在 xQ 主页点绿色 <b>「🚀 一键配置并开启」</b>，会自动跳到 FlClash 并填好配置；点一下 <b>「保存 / 添加」</b>。</li><li><b>第 2 步：</b>回到 xQ 网页，再点绿色 <b>「② 我已点保存，回本页一键开启」</b>，会自动调起 FlClash 开启；第一次请点「允许」VPN。</li><li><b>第 3 步：</b>回到 xQ 网页会自动检测，显示目标国家就成功。以后只点网页「网络开关」。</li></ol></div>
 </div>
 
 <div class="platform-card" data-platform="ios">
@@ -57,9 +58,10 @@
 
 <div class="platform-card" data-platform="pc">
   <div class="p-head"><div class="p-icon">💻</div><div><div class="p-title">电脑版</div><div class="p-sub">Windows / Mac · FlClash 免费</div></div><span class="cur">当前设备</span></div>
-  <p class="desc">下载安装 FlClash → 回到 xQ 主页选国家 → 点「⚡ 一键导入所选国家配置」自动导入 → 在 FlClash 里打开系统代理或 TUN 开关。</p>
+  <p class="desc"><b>先点下面按钮下载安装 FlClash；装好后回到 xQ 主页点绿色「🚀 一键导入配置」，然后在 FlClash 把开关打开。</b></p>
   <div class="btn-row"><a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-windows-amd64-setup.exe" target="_blank" rel="noopener">Windows 下载</a><a class="btn primary" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-arm64.dmg" target="_blank" rel="noopener">Mac M 芯片</a><a class="btn ghost" href="https://github.com/concord-net/FlClash/releases/download/v0.9.7/FlClash-0.9.7-macos-amd64.dmg" target="_blank" rel="noopener">Mac Intel</a></div>
   <div class="tip">不确定 Mac 芯片：点左上角  →「关于本机」查看处理器。Windows 也有便携版，可在发布页选择。</div>
+  <div class="steps"><ol><li><b>下载安装：</b>选对应系统的安装包，装好并打开一次 FlClash。</li><li><b>第 1 步：</b>在 xQ 主页点绿色 <b>「🚀 一键导入配置」</b>，会自动跳到 FlClash 并填好节点；点一下 <b>「保存 / 添加」</b>。</li><li><b>第 2 步：</b>在 FlClash 打开「配置」→ 点 <b>xQ-美国</b> → 打开 <b>「系统代理 / TUN」</b> 开关（电脑浏览器不能替你点这个开关）。</li><li><b>第 3 步：</b>回到 xQ 网页自动检测，显示目标国家就成功。</li></ol></div>
 </div>
 
 <div class="foot">xQ Network · 10 国配置（US / FR / DE / NL / JP / SG / TH / IN / KR / CA）<br>免费公共节点不保证长期稳定；失效时换一个国家或重试即可</div>
@@ -70,6 +72,7 @@
   var ua=navigator.userAgent||'',p='pc';
   if(/iPhone|iPad|iPod/i.test(ua))p='ios';else if(/Android/i.test(ua))p='android';
   var card=document.querySelector('.platform-card[data-platform="'+p+'"]');if(card)card.classList.add('current');
+  if(card&&/embed=1/.test(location.search||'')){setTimeout(function(){try{card.scrollIntoView({block:'start'});}catch(e){}},60);}
 })();
 </script>
 </body>
