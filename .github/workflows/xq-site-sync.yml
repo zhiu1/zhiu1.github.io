@@ -1,0 +1,27 @@
+name: xq-site-sync
+on:
+  push:
+    paths:
+      - '.github/workflows/xq-site-sync.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch updated xQ files
+        run: |
+          BASE=https://376c3f69.xq-site-temp.pages.dev
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 30 "$BASE/check-push.html" -o check.html
+          curl -fsSL --retry 5 --retry-delay 2 --max-time 30 "$BASE/sw.js" -o sw.js
+      - name: Commit and push
+        run: |
+          git config user.name 'xq-bot'
+          git config user.email 'xq-bot@users.noreply.github.com'
+          git add check.html sw.js
+          git commit -m '更新 xQ：购买/续卡密公告与续期入口'
+          git rm -f .github/workflows/xq-site-sync.yml
+          git commit -m '清理临时同步工作流'
+          git push
