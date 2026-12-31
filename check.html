@@ -88,6 +88,10 @@
   .btn-soft{background:rgba(255,255,255,.08);color:#ffe6a3;border:1px solid rgba(255,215,106,.25);box-shadow:none}
   .btn-soft:active{transform:scale(.98)}
   .btn-danger{background:rgba(255,120,90,.14);color:#ffd0c0;border:1px solid rgba(255,130,100,.3);box-shadow:none}
+  .client-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}
+  .client-pick[hidden]{display:none}
+  .client-pick button{margin:0;padding:9px 6px;border-radius:13px;font-size:11px;font-weight:800;background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.12);box-shadow:none;letter-spacing:0}
+  .client-pick button.on{background:rgba(255,215,106,.16);color:#ffe6a3;border-color:rgba(255,215,106,.55);box-shadow:0 0 16px rgba(255,190,70,.08)}
   .ios-step{margin:9px 0 0;padding:10px 12px;border-radius:14px;border:1px solid rgba(255,215,106,.35);background:rgba(255,215,106,.08);font-size:11px;line-height:1.65;color:rgba(255,255,255,.84);text-align:left}
   .ios-step b{color:#ffe6a3}
   .ios-step a{color:#ffe6a3;font-weight:700;text-decoration:underline}
@@ -177,6 +181,7 @@
       <div class="switch-copy"><div class="switch-title" id="switchTitle">网络开关</div><div class="switch-sub" id="switchText">检测中…</div></div>
       <button class="switch-btn" id="vpnToggle" type="button" role="switch" aria-checked="false" aria-label="网络开关"><span class="knob"></span></button>
     </div>
+    <div class="client-pick" id="iosClientPick" hidden><button type="button" data-client="karing">Karing · 免费</button><button type="button" data-client="shadowrocket">小火箭 · 已购</button></div>
     <button id="importBtn" type="button">⚡ 一键导入所选国家配置</button>
     <div class="ios-step" id="iosStep" hidden></div>
     <div class="btn-row" style="margin-top:8px">
@@ -231,7 +236,7 @@
 <div class="modal" id="installModal" hidden>
   <div class="modal-backdrop" id="installBackdrop"></div>
   <div class="modal-card" style="padding:0;overflow:hidden;height:min(88dvh,780px);display:flex;flex-direction:column;border-radius:24px">
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c"><div class="modal-title" style="margin:0;font-size:14px">安装客户端 <span style="font-weight:400;color:rgba(255,255,255,.45);font-size:10px;margin-left:6px">iPhone 小火箭 · 安卓/电脑 FlClash</span></div><button class="modal-close" id="installClose" type="button">✕</button></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 15px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c"><div class="modal-title" style="margin:0;font-size:14px">安装客户端 <span style="font-weight:400;color:rgba(255,255,255,.45);font-size:10px;margin-left:6px">iPhone Karing / 小火箭 · 安卓/电脑 FlClash</span></div><button class="modal-close" id="installClose" type="button">✕</button></div>
     <iframe class="sheet-frame" id="installFrame" title="安装客户端" src="about:blank"></iframe>
   </div>
 </div>
@@ -285,8 +290,10 @@
 
   var me=null,settings={},authMode='login',checking=false,switching=false,vpnOn=false,lastCheck=0,hbTimer=null,deferredPrompt=null;
   var IOS_PRIMARY={us:'xQ-US-4',fr:'xQ-FR-1',de:'xQ-DE-1',nl:'xQ-NL-1',jp:'xQ-JP-1',sg:'xQ-SG-1',th:'xQ-TH-4',in:'xQ-IN-1',kr:'xQ-KR-1',ca:'xQ-CA-1'};
+  var iosClient='karing';
+  try{var savedClient=localStorage.getItem('xq_ios_client');if(savedClient==='shadowrocket'||savedClient==='karing')iosClient=savedClient;}catch(e){}
   var pendingIos=null;
-  try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.node&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos=pios;}catch(e){}
+  try{var pios=JSON.parse(sessionStorage.getItem('xq_ios_pending')||'null');if(pios&&pios.cc&&pios.ts&&Date.now()-pios.ts<20*60*1000)pendingIos={cc:pios.cc,node:pios.node||'',client:pios.client||(pios.node?'shadowrocket':'karing'),ts:pios.ts};}catch(e){}
 
   function $(id){return document.getElementById(id);}
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -565,7 +572,7 @@
 
   function renderPlatformHint(){
     var el=$('platformHint');
-    if(isIOS)el.innerHTML='iPhone：装好小火箭 → 选国家 → 点「一键导入」→ 回本页点绿色按钮「自动选中节点并连接」→ 用网页开关连接。';
+    if(isIOS)el.innerHTML='iPhone：选择客户端（Karing 免费 / 小火箭 已购）→ 选国家 → 点「一键导入」→ 回本页点绿色按钮连接。';
     else if(isAndroid)el.innerHTML='安卓：先装 FlClash，回这里选国家 → 一键导入配置，再用网页开关一键开始/停止。';
     else el.innerHTML='电脑：先装 FlClash，选国家 → 一键导入配置；开关请在 FlClash 托盘里开启系统代理。';
   }
@@ -574,14 +581,30 @@
     pendingIos=p;
     try{if(p)sessionStorage.setItem('xq_ios_pending',JSON.stringify(p));else sessionStorage.removeItem('xq_ios_pending');}catch(e){}
   }
+  function renderClientPick(){
+    var pick=$('iosClientPick');if(!pick)return;
+    pick.hidden=!isIOS;
+    if(!isIOS)return;
+    pick.querySelectorAll('button').forEach(function(b){
+      var on=b.getAttribute('data-client')===iosClient;
+      b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+
   function renderIosStep(){
     var btn=$('importBtn'),box=$('iosStep');
-    var step=(isIOS&&pendingIos&&pendingIos.cc===selected)?pendingIos:null;
+    var step=(isIOS&&pendingIos&&pendingIos.cc===selected&&(pendingIos.client||'karing')===iosClient)?pendingIos:null;
     if(step){
       btn.classList.add('next-step');
-      btn.textContent='② 自动选中 '+step.node+' 并连接';
-      box.hidden=false;
-      box.innerHTML='<b>还差最后一步：</b>配置已导入小火箭。点上面绿色按钮，会自动切到 <b>'+esc(step.node)+'</b>，不用自己进小火箭找节点。<br>如果 VPN 还没打开，切完回本页点一下网页开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+      if(iosClient==='shadowrocket'){
+        btn.textContent='② 自动选中 '+step.node+' 并连接';
+        box.hidden=false;
+        box.innerHTML='<b>还差最后一步：</b>配置已导入小火箭。点上面绿色按钮，会自动切到 <b>'+esc(step.node)+'</b>，不用自己进小火箭找节点。<br>如果 VPN 还没打开，切完回本页点一下网页开关。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }else{
+        btn.textContent='② 连接 Karing 并检测';
+        box.hidden=false;
+        box.innerHTML='<b>还差最后一步：</b>配置已导入 Karing（已自动选择最快节点）。点上面绿色按钮会调起 Karing 并连接；如果没反应，打开 Karing 点一下连接开关，再回本页刷新。 <a href="#" id="iosReimport">重新导入配置</a>';
+      }
       var r=$('iosReimport');if(r)r.addEventListener('click',function(e){e.preventDefault();savePendingIos(null);renderIosStep();importSelected();});
     }else{
       btn.classList.remove('next-step');
@@ -653,21 +676,35 @@
 
   function importSelected(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
-    var cc=selected,fmt=isIOS?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
+    var cc=selected,fmt=(isIOS&&iosClient==='shadowrocket')?'sr':'clash',url=subUrl(cc,fmt),t=countryOf(cc);
     if(isIOS){
-      var node=IOS_PRIMARY[cc]||('xQ-'+cc.toUpperCase()+'-1');
-      if(pendingIos&&pendingIos.cc===cc&&pendingIos.node===node){
-        location.href='shadowrocket://select?s='+encodeURIComponent(node);
-        toast('正在小火箭里自动选中 '+node+' 并切换…',3200);
-        setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2200);
+      if(iosClient==='shadowrocket'){
+        var node=IOS_PRIMARY[cc]||('xQ-'+cc.toUpperCase()+'-1');
+        if(pendingIos&&pendingIos.cc===cc&&pendingIos.client==='shadowrocket'&&pendingIos.node===node){
+          location.href='shadowrocket://select?s='+encodeURIComponent(node);
+          toast('正在小火箭里自动选中 '+node+' 并切换…',3200);
+          setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2200);
+          return;
+        }
+        var b=btoa(url);
+        savePendingIos({cc:cc,node:node,client:'shadowrocket',ts:Date.now()});
+        renderIosStep();
+        location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
+        toast('正在调起小火箭导入；回到本页后再点一次绿色按钮，就会自动选中 '+node,3800);
+        setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1600);
         return;
       }
-      var b=btoa(url);
-      savePendingIos({cc:cc,node:node,ts:Date.now()});
+      if(pendingIos&&pendingIos.cc===cc&&pendingIos.client==='karing'){
+        location.href='karing://connect';
+        toast('正在通过 Karing 连接 '+t.name+'…',3200);
+        setTimeout(function(){if(!document.hidden&&me&&me.active)check();},2600);
+        return;
+      }
+      savePendingIos({cc:cc,client:'karing',ts:Date.now()});
       renderIosStep();
-      location.href='shadowrocket://add/sub://'+b+'?remark='+encodeURIComponent('xQ-'+cc.toUpperCase());
-      toast('正在调起小火箭导入；回到本页后再点一次绿色按钮，就会自动选中 '+node,3800);
-      setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1600);
+      location.href='karing://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
+      toast('正在调起 Karing 导入 '+t.name+' 配置；回到本页后再点一次绿色按钮连接',4200);
+      setTimeout(function(){if(!document.hidden){renderIosStep();if(me&&me.active)check();}},1800);
       return;
     }else if(isAndroid||isDesktop){
       location.href='clash://install-config?url='+encodeURIComponent(url)+'&name='+encodeURIComponent('xQ-'+cc.toUpperCase());
@@ -685,7 +722,7 @@
     }
     switching=true;paintSwitch(!turningOff,turningOff?'正在关闭…':'正在开启…',true);
     $('badge').className='net-badge';$('badgeText').textContent='SWITCHING';
-    if(isIOS){location.href=turningOff?'shadowrocket://disconnect':'shadowrocket://connect';}
+    if(isIOS){location.href=iosClient==='shadowrocket'?(turningOff?'shadowrocket://disconnect':'shadowrocket://connect'):(turningOff?'karing://disconnect':'karing://connect');}
     else if(isAndroid){
       var act=turningOff?'com.follow.clash.action.STOP':'com.follow.clash.action.START';
       var fb=encodeURIComponent(location.href);
@@ -762,10 +799,18 @@
   $('importBtn').addEventListener('click',importSelected);
   $('copyBtn').addEventListener('click',function(){
     if(!me||!me.active){showGate('activate');renderActivate();return;}
-    var url=subUrl(selected,isIOS?'sr':'clash');
-    function ok(){toast('已复制当前国家订阅地址');}
+    var url=subUrl(selected,(isIOS&&iosClient==='shadowrocket')?'sr':'clash');
+    function ok(){toast('已复制当前国家订阅地址（'+(isIOS&&iosClient==='shadowrocket'?'小火箭':'Clash/Karing')+'）');}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(ok).catch(function(){showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');});}
     else showTip('订阅地址','<div style="word-break:break-all;font-size:10px;line-height:1.5">'+esc(url)+'</div>');
+  });
+  $('iosClientPick').addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('button[data-client]');if(!b)return;
+    var c=b.getAttribute('data-client');if(c!==iosClient&&(c==='karing'||c==='shadowrocket')){
+      iosClient=c;try{localStorage.setItem('xq_ios_client',c);}catch(err){}
+      savePendingIos(null);renderClientPick();renderPlatformHint();renderIosStep();
+      toast(c==='karing'?'已切换到 Karing（免费）':'已切换到小火箭（已购）',2000);
+    }
   });
   $('installOpen').addEventListener('click',function(e){
     e.preventDefault();$('installFrame').src='install.html?embed=1';$('installModal').hidden=false;document.body.style.overflow='hidden';
@@ -782,7 +827,7 @@
   window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredPrompt=e;});
 
   // boot
-  renderGrid();renderPlatformHint();setAuthMode('login');startTelemetryCapture();
+  renderGrid();renderClientPick();renderPlatformHint();setAuthMode('login');startTelemetryCapture();
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
   if(token){showGate('login');$('gate').hidden=false;loadMe();}else{showGate('login');}
 })();
