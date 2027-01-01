@@ -1,5 +1,5 @@
 name: sync-check-page
-# rev 4: 客服输入栏左长条+右侧发送、快捷提问上送、聊天记录保留
+# rev 5: 新增「把 xQ 下载到桌面」三端引导（苹果/安卓/电脑）
 on:
   workflow_dispatch:
   push:
