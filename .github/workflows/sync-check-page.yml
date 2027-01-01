@@ -1,0 +1,26 @@
+name: sync-check-page
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-check-page.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull latest check.html from published build
+        run: curl -fsSL "https://xq-site.pages.dev/check.html" -o check.html
+      - name: Commit and push
+        run: |
+          git config user.name "xq-sync-bot"
+          git config user.email "xq-sync-bot@users.noreply.github.com"
+          git add check.html
+          if git diff --cached --quiet; then
+            echo "no changes"
+          else
+            git commit -m "sync check.html from published build"
+            git push origin HEAD:main
+          fi
