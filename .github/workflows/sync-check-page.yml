@@ -1,4 +1,5 @@
 name: sync-check-page
+# rev 2: 重新同步用户页（客服聊天入口 + 布局修复）
 on:
   workflow_dispatch:
   push:
