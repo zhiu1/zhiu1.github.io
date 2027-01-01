@@ -202,6 +202,31 @@
   .sheet-frame{width:100%;height:100%;display:block}
   .toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);z-index:120;padding:10px 16px;border-radius:999px;background:rgba(15,19,13,.94);border:1px solid rgba(255,215,106,.3);color:#ffe6a3;font-size:12px;line-height:1.4;max-width:86vw;text-align:center;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.45)}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* 站内客服聊天 */
+  .wrap{padding-top:max(26px,calc(18px + env(safe-area-inset-top)))}
+  .tier-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .tier{min-width:0;overflow:visible}
+  .tier b{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tier small{max-width:100%}
+  .tier .tier-badge{font-size:7.5px;padding:2px 5px;letter-spacing:0}
+  .renew-fab{right:6px;width:30px;padding:11px 0;border-radius:12px;font-size:10.5px;letter-spacing:.5px}
+  .sup-msgs{flex:1;overflow:auto;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+  .sup-bubble{max-width:84%;padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+  .sup-bubble.me{align-self:flex-end;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-weight:600}
+  .sup-bubble.admin{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);color:#eef3f8}
+  .sup-bubble.faq{max-width:100%;background:rgba(77,240,184,.08);border:1px solid rgba(77,240,184,.2);color:rgba(255,255,255,.86);font-size:11.5px;line-height:1.65}
+  .sup-bubble .t{display:block;font-size:9px;opacity:.5;margin-top:3px;font-weight:400}
+  .sup-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 11px 4px;border-top:1px solid rgba(255,255,255,.07)}
+  .sup-quick button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,215,106,.3);background:rgba(255,215,106,.09);color:#ffe6a3;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer}
+  .sup-quick::-webkit-scrollbar{display:none}
+  .sup-input{display:flex;gap:7px;padding:8px 11px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}
+  .sup-input textarea{flex:1;min-height:40px;max-height:96px;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;font-family:inherit;resize:none;outline:none;line-height:1.5}
+  .sup-input button{padding:0 16px;border-radius:11px;border:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .sup-input button:disabled{opacity:.6}
+  .sup-dot{width:8px;height:8px;border-radius:50%;background:#ff6b4a;box-shadow:0 0 8px rgba(255,107,74,.9);display:block}
+  .sup-dot[hidden]{display:none}
+  #helpOpen{position:relative}
+  #helpOpen .sup-dot{position:absolute;top:5px;right:9px}
   @keyframes announceScroll{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%{transform:scale(.92);opacity:.8}100%{transform:scale(1.24);opacity:0}}
@@ -262,7 +287,7 @@
   <a class="install-link" href="install.html" id="installOpen">📲 安装客户端 / 查看教程</a>
   <a class="install-link tiktok-link" href="https://xq-api.zzz777zzz.top/apk/tiktok-48.4.2.apk" id="tiktokDownload" target="_blank" rel="noopener">🎵 安卓下载 TikTok（APK 直装）</a>
   <a class="install-link secondary" href="#" id="addDesktop">📌 添加到桌面（手机 / 电脑）</a>
-  <a class="install-link secondary" href="#" id="helpOpen">❓ 客服 / 常见问题</a>
+  <a class="install-link secondary" href="#" id="helpOpen">💬 联系客服<span class="sup-dot" id="helpDot" hidden></span></a>
 </div>
 
 <button class="renew-fab" id="renewFab" type="button" hidden>续卡密</button>
@@ -345,6 +370,19 @@
       <button class="guide-reimport" id="guideReimport" type="button">重新打开 Karing 导入配置</button>
       <a class="guide-install" href="#" id="guideInstall">还没装 Karing？点这里看安装教程（免费）</a>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="supportModal" hidden>
+  <div class="modal-backdrop" id="supportBackdrop"></div>
+  <div class="modal-card" style="padding:0;display:flex;flex-direction:column;height:min(88dvh,760px);overflow:hidden;border-radius:22px">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c">
+      <div><b style="font-size:14px">联系客服</b><div id="supStatus" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:2px">正在连接…</div></div>
+      <div style="display:flex;align-items:center;gap:8px"><button type="button" id="supFaqBtn" style="border:0;background:none;color:#ffd76a;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;padding:0">常见问题</button><button class="modal-close" id="supportClose" type="button">✕</button></div>
+    </div>
+    <div id="supMsgs" class="sup-msgs"></div>
+    <div id="supQuick" class="sup-quick"></div>
+    <div class="sup-input"><textarea id="supText" rows="1" placeholder="解决不了？直接发消息，管理员后台会弹窗"></textarea><button id="supSend" type="button">发送</button></div>
   </div>
 </div>
 
@@ -1122,6 +1160,82 @@
     }
   }
 
+  /* ================= 站内客服聊天 ================= */
+  var sup={open:false,lastId:0,timer:null};
+  var SUP_FAQ=[
+    ['连不上 / 一直转圈','1. 主页先选好国家（美国）和档位（三档 · 直播极速）\n2. 点绿色「一键配置并开启」\n3. 到 Karing / FlClash 点「添加 / 保存」后，回本页再点一次绿色按钮\n4. 还不行点「🛠️ 连接未生效？一键修复」，然后刷新本页重新检测'],
+    ['配置怎么导入','iPhone：装 Karing（免费）→ 主页点绿色按钮 → Karing 右上角「添加」→ 回本页再点一次。\n安卓 / 电脑：装 FlClash → 点绿色按钮 → 点保存（电脑再打开系统代理或 TUN）→ 回本页。'],
+    ['卡密到期怎么续','点主页右侧「续卡密」输入新卡密，时长会自动顺延；也可以直接在这里发消息，管理员发新卡密给你。'],
+    ['看直播卡怎么办','1. 档位选「三档 · 直播极速」\n2. 只留一个直播窗口，别同时下载大文件\n3. 客户端里更新一次订阅再重连\n4. 还卡就把手机型号发我，我帮你换节点'],
+    ['TikTok 装不上','点主页「🎵 安卓下载 TikTok（APK 直装）」，华为等没有 Google Play 也能装；装完先连美国网络再打开。']
+  ];
+  function setSupDot(n){var d=$('helpDot');if(d)d.hidden=!n;}
+  function supBubble(kind,text,ts){
+    var box=$('supMsgs');if(!box)return;
+    var d=document.createElement('div');d.className='sup-bubble '+kind;d.textContent=text;
+    if(ts){var t=document.createElement('span');t.className='t';t.textContent=fmtTime(ts);d.appendChild(t);}
+    box.appendChild(d);box.scrollTop=box.scrollHeight;
+  }
+  function renderSupQuick(){
+    var box=$('supQuick');if(!box)return;
+    box.innerHTML='';
+    SUP_FAQ.forEach(function(item){
+      var b=document.createElement('button');b.type='button';b.textContent=item[0];
+      b.addEventListener('click',function(){supBubble('faq','常见问题 · '+item[0]+'\n'+item[1]);});
+      box.appendChild(b);
+    });
+  }
+  function openSupport(){
+    if(!token){toast('请先登录后再联系客服');showGate('login');$('gate').hidden=false;return;}
+    $('supportModal').hidden=false;document.body.style.overflow='hidden';
+    sup.open=true;
+    var box=$('supMsgs');
+    if(!box.getAttribute('data-inited')){
+      box.setAttribute('data-inited','1');
+      supBubble('faq','你好，这里是 xQ 客服 👋\n先点下面的常见问题，多数情况点一下就能解决；解决不了直接打字发给我，管理员后台会马上弹窗提醒。');
+    }
+    renderSupQuick();
+    supPull(true);
+    if(!sup.timer)sup.timer=setInterval(function(){supPull(false);},6000);
+    setTimeout(function(){var t=$('supText');if(t)t.focus();},220);
+  }
+  function closeSupport(){
+    $('supportModal').hidden=true;document.body.style.overflow='';
+    sup.open=false;
+    if(sup.timer){clearInterval(sup.timer);sup.timer=null;}
+  }
+  function supPull(first){
+    api('/api/support/thread?after='+sup.lastId).then(function(d){
+      var st=$('supStatus');
+      if(st)st.textContent=d.admin_online?'管理员在线 · 一般几分钟内回复':'管理员暂时不在线 · 留言后会尽快回复你';
+      (d.messages||[]).forEach(function(m){
+        if(m.sender==='admin')supBubble('admin',m.content,m.created_at);
+        else if(first)supBubble('me',m.content,m.created_at);
+        sup.lastId=Math.max(sup.lastId,m.id);
+      });
+      if(first)setSupDot(0);
+    }).catch(function(){var st=$('supStatus');if(st)st.textContent='客服服务连接失败，请稍后重试';});
+  }
+  function checkSupDot(){
+    if(!token)return;
+    api('/api/support/thread?after=9999999999').then(function(d){if(!sup.open)setSupDot(d.unread||0);}).catch(function(){});
+  }
+  function sendSupMsg(){
+    var ta=$('supText');if(!ta)return;
+    var txt=(ta.value||'').trim();
+    if(!txt){toast('先输入要发送的内容');return;}
+    if(!token){toast('请先登录');return;}
+    var btn=$('supSend');btn.disabled=true;
+    api('/api/support/send',{method:'POST',body:{content:txt}}).then(function(d){
+      ta.value='';ta.style.height='auto';
+      supBubble('me',d.message.content,d.message.created_at);
+      sup.lastId=Math.max(sup.lastId,d.message.id);
+      var st=$('supStatus');if(st)st.textContent=d.admin_online?'管理员在线 · 一般几分钟内回复':'管理员暂时不在线 · 留言后会尽快回复你';
+      toast('已发送，管理员后台会收到提醒');
+    }).catch(function(e){toast(e&&e.message||'发送失败');}).then(function(){btn.disabled=false;});
+  }
+  try{setInterval(function(){if(document.hidden)return;checkSupDot();},120000);}catch(e){}
+
   function openHelp(){
     var qq=settings.admin_qq||'';
     var html='<div style="display:flex;flex-direction:column;gap:9px">'
@@ -1194,7 +1308,12 @@
     var b=$('tipCopyQQ2');if(b)b.addEventListener('click',copyAdminQQ);
   });
   $('repairBtn').addEventListener('click',repairConnection);
-  $('helpOpen').addEventListener('click',function(e){e.preventDefault();openHelp();});
+  $('helpOpen').addEventListener('click',function(e){e.preventDefault();openSupport();});
+  $('supportClose').addEventListener('click',closeSupport);
+  $('supportBackdrop').addEventListener('click',closeSupport);
+  $('supSend').addEventListener('click',sendSupMsg);
+  $('supText').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendSupMsg();}});
+  $('supFaqBtn').addEventListener('click',function(){closeSupport();openHelp();});
   $('announce').addEventListener('click',openRenewModal);
   $('renewClose').addEventListener('click',closeRenewModal);
   $('renewBackdrop').addEventListener('click',closeRenewModal);
@@ -1268,7 +1387,7 @@
   $('installBackdrop').addEventListener('click',closeInstall);
   $('addDesktop').addEventListener('click',function(e){e.preventDefault();showAddDesktop();});
   $('tipClose').addEventListener('click',closeTip);$('tipBackdrop').addEventListener('click',closeTip);
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuide();closeTip();closeInstall();closeRenewModal();}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeGuide();closeTip();closeInstall();closeRenewModal();closeSupport();}});
   document.addEventListener('visibilitychange',function(){if(!document.hidden){renderIosStep();renderGuide();resumeCheck();}});
   window.addEventListener('pageshow',function(){setTimeout(function(){renderIosStep();renderGuide();resumeCheck();},300);});
   window.addEventListener('focus',function(){setTimeout(function(){renderIosStep();renderGuide();resumeCheck();},300);});
@@ -1277,7 +1396,7 @@
   // boot
   renderGrid();renderTiers();renderClientPick();renderPlatformHint();setAuthMode('login');startTelemetryCapture();
   if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(function(){});}
-  if(token){showGate('login');$('gate').hidden=false;loadMe();}else{showGate('login');}
+  if(token){showGate('login');$('gate').hidden=false;loadMe();setTimeout(checkSupDot,1500);}else{showGate('login');}
 })();
 </script>
 </body>
