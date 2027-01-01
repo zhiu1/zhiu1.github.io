@@ -1,5 +1,5 @@
 name: sync-check-page
-# rev 2: 重新同步用户页（客服聊天入口 + 布局修复）
+# rev 3: 客服输入栏优化 + 快捷提问上送 + 聊天记录保留
 on:
   workflow_dispatch:
   push:
