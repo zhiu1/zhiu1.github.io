@@ -210,18 +210,20 @@
   .tier small{max-width:100%}
   .tier .tier-badge{font-size:7.5px;padding:2px 5px;letter-spacing:0}
   .renew-fab{right:6px;width:30px;padding:11px 0;border-radius:12px;font-size:10.5px;letter-spacing:.5px}
-  .sup-msgs{flex:1;overflow:auto;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+  .sup-msgs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
   .sup-bubble{max-width:84%;padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
   .sup-bubble.me{align-self:flex-end;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-weight:600}
   .sup-bubble.admin{align-self:flex-start;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.13);color:#eef3f8}
   .sup-bubble.faq{max-width:100%;background:rgba(77,240,184,.08);border:1px solid rgba(77,240,184,.2);color:rgba(255,255,255,.86);font-size:11.5px;line-height:1.65}
   .sup-bubble .t{display:block;font-size:9px;opacity:.5;margin-top:3px;font-weight:400}
-  .sup-quick{display:flex;gap:6px;overflow-x:auto;padding:8px 11px 4px;border-top:1px solid rgba(255,255,255,.07)}
-  .sup-quick button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,215,106,.3);background:rgba(255,215,106,.09);color:#ffe6a3;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer}
+  .sup-quick{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:8px 11px 6px;border-top:1px solid rgba(255,255,255,.07)}
+  .sup-quick button{flex:0 0 auto;white-space:nowrap;padding:7px 11px;border-radius:999px;border:1px solid rgba(255,215,106,.3);background:rgba(255,215,106,.09);color:#ffe6a3;font-size:11px;font-weight:600;font-family:inherit;cursor:pointer}
   .sup-quick::-webkit-scrollbar{display:none}
-  .sup-input{display:flex;gap:7px;padding:8px 11px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}
-  .sup-input textarea{flex:1;min-height:40px;max-height:96px;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:12.5px;font-family:inherit;resize:none;outline:none;line-height:1.5}
-  .sup-input button{padding:0 16px;border-radius:11px;border:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-weight:800;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .sup-quick{scrollbar-width:none}
+  .sup-input{flex:0 0 auto;display:flex;align-items:flex-end;gap:8px;padding:8px 11px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08)}
+  .sup-input textarea{flex:1 1 auto;min-width:0;width:100%;height:40px;min-height:40px;max-height:104px;padding:9px 11px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#fff;font-size:13px;font-family:inherit;resize:none;outline:none;line-height:1.45;box-sizing:border-box}
+  .sup-input textarea:focus{border-color:rgba(255,215,106,.5)}
+  .sup-input button{flex:0 0 auto;height:40px;min-width:66px;padding:0 14px;border-radius:11px;border:0;background:linear-gradient(135deg,#ffe69d,#f6ad32);color:#2a1800;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
   .sup-input button:disabled{opacity:.6}
   .sup-dot{width:8px;height:8px;border-radius:50%;background:#ff6b4a;box-shadow:0 0 8px rgba(255,107,74,.9);display:block}
   .sup-dot[hidden]{display:none}
@@ -376,7 +378,7 @@
 
 <div class="modal" id="supportModal" hidden>
   <div class="modal-backdrop" id="supportBackdrop"></div>
-  <div class="modal-card" style="padding:0;display:flex;flex-direction:column;height:min(88dvh,760px);overflow:hidden;border-radius:22px">
+  <div class="modal-card" style="padding:0;display:flex;flex-direction:column;height:min(92vh,820px);height:min(92dvh,820px);overflow:hidden;border-radius:22px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.08);background:#10120c">
       <div><b style="font-size:14px">联系客服</b><div id="supStatus" style="font-size:10px;color:rgba(255,255,255,.5);margin-top:2px">正在连接…</div></div>
       <div style="display:flex;align-items:center;gap:8px"><button type="button" id="supFaqBtn" style="border:0;background:none;color:#ffd76a;font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;padding:0">常见问题</button><button class="modal-close" id="supportClose" type="button">✕</button></div>
@@ -1182,9 +1184,22 @@
     box.innerHTML='';
     SUP_FAQ.forEach(function(item){
       var b=document.createElement('button');b.type='button';b.textContent=item[0];
-      b.addEventListener('click',function(){supBubble('faq','常见问题 · '+item[0]+'\n'+item[1]);});
+      b.addEventListener('click',function(){
+        supBubble('faq','常见问题 · '+item[0]+'\n'+item[1]);
+        // 快捷提问同时发给管理员，后台能收到，不会出现“发了没人看到”
+        if(token)sendText('【快捷提问】'+item[0],true);
+      });
       box.appendChild(b);
     });
+  }
+  function supSetStatus(d){
+    var st=$('supStatus');if(!st)return;
+    st.textContent=(d&&d.admin_online?'管理员在线 · 一般几分钟内回复':'管理员暂时不在线 · 留言后会尽快回复')+' · 聊天记录会一直保留';
+  }
+  function supAutoSize(){
+    var ta=$('supText');if(!ta)return;
+    ta.style.height='40px';
+    ta.style.height=Math.min(104,Math.max(40,ta.scrollHeight))+'px';
   }
   function openSupport(){
     if(!token){toast('请先登录后再联系客服');showGate('login');$('gate').hidden=false;return;}
@@ -1207,8 +1222,7 @@
   }
   function supPull(first){
     api('/api/support/thread?after='+sup.lastId).then(function(d){
-      var st=$('supStatus');
-      if(st)st.textContent=d.admin_online?'管理员在线 · 一般几分钟内回复':'管理员暂时不在线 · 留言后会尽快回复你';
+      supSetStatus(d);
       (d.messages||[]).forEach(function(m){
         if(m.sender==='admin')supBubble('admin',m.content,m.created_at);
         else if(first)supBubble('me',m.content,m.created_at);
@@ -1221,19 +1235,26 @@
     if(!token)return;
     api('/api/support/thread?after=9999999999').then(function(d){if(!sup.open)setSupDot(d.unread||0);}).catch(function(){});
   }
+  function sendText(txt,quiet){
+    txt=(txt||'').trim();
+    if(!txt)return Promise.resolve(false);
+    if(!token){toast('请先登录');return Promise.resolve(false);}
+    return api('/api/support/send',{method:'POST',body:{content:txt}}).then(function(d){
+      var ta=$('supText');
+      if(ta&&!quiet){ta.value='';ta.style.height='40px';}
+      supBubble('me',d.message.content,d.message.created_at);
+      sup.lastId=Math.max(sup.lastId,d.message.id);
+      supSetStatus(d);
+      if(!quiet)toast('已发送，管理员后台会收到提醒');
+      return true;
+    }).catch(function(e){toast(e&&e.message||'发送失败');return false;});
+  }
   function sendSupMsg(){
     var ta=$('supText');if(!ta)return;
     var txt=(ta.value||'').trim();
     if(!txt){toast('先输入要发送的内容');return;}
-    if(!token){toast('请先登录');return;}
     var btn=$('supSend');btn.disabled=true;
-    api('/api/support/send',{method:'POST',body:{content:txt}}).then(function(d){
-      ta.value='';ta.style.height='auto';
-      supBubble('me',d.message.content,d.message.created_at);
-      sup.lastId=Math.max(sup.lastId,d.message.id);
-      var st=$('supStatus');if(st)st.textContent=d.admin_online?'管理员在线 · 一般几分钟内回复':'管理员暂时不在线 · 留言后会尽快回复你';
-      toast('已发送，管理员后台会收到提醒');
-    }).catch(function(e){toast(e&&e.message||'发送失败');}).then(function(){btn.disabled=false;});
+    sendText(txt,false).then(function(){btn.disabled=false;});
   }
   try{setInterval(function(){if(document.hidden)return;checkSupDot();},120000);}catch(e){}
 
@@ -1316,6 +1337,7 @@
   $('supportClose').addEventListener('click',closeSupport);
   $('supportBackdrop').addEventListener('click',closeSupport);
   $('supSend').addEventListener('click',sendSupMsg);
+  $('supText').addEventListener('input',supAutoSize);
   $('supText').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendSupMsg();}});
   $('supFaqBtn').addEventListener('click',function(){closeSupport();openHelp();});
   $('announce').addEventListener('click',openRenewModal);
