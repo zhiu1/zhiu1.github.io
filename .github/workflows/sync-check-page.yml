@@ -1,5 +1,5 @@
 name: sync-check-page
-# rev 5: 新增「把 xQ 下载到桌面」三端引导（苹果/安卓/电脑）
+# rev 6: 新增「更新公告」弹层（按版本号只弹一次）
 on:
   workflow_dispatch:
   push:
